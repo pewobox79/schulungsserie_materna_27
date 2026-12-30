@@ -1,0 +1,43 @@
+import { useQuery } from "@tanstack/react-query";
+import { catalog } from "./queries";
+import { type Course } from "../api";
+import { useBooking } from "./useBooking";
+import { FormProvider } from "react-hook-form";
+import { Contact, Delivery, People, Estimate, DraftActions } from "./Fields";
+export function Booking({ course }: { course: Course }) {
+  const { form, submit } = useBooking(course.id, course.free);
+  return (
+    <section>
+      <h2>{course.title}</h2>
+      <p>
+        {course.free} frei · {course.price} € pro Person
+      </p>
+      <FormProvider {...form}>
+        <form noValidate onSubmit={submit}>
+          <Contact />
+          <Delivery />
+          <People />
+          <Estimate price={course.price} />
+          <p role="alert">{form.formState.errors.root?.capacity?.message}</p>
+          <DraftActions />
+          <button>Prüfen</button>
+        </form>
+      </FormProvider>
+    </section>
+  );
+}
+export default function App() {
+  const r = useQuery(catalog);
+  if (r.isPending) return <p>Katalog lädt …</p>;
+  if (r.isError) return <p role="alert">{r.error.message}</p>;
+  return (
+    <>
+      {r.data.map((c) => (
+        <article key={c.id}>
+          {c.title} · {c.free} frei
+        </article>
+      ))}
+      <Booking course={r.data[0]} />
+    </>
+  );
+}

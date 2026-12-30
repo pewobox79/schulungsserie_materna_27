@@ -1,0 +1,3930 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teamakademie · Dozentenleitfaden</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#152e43;font:17px/1.6 system-ui}nav{background:#102e41;color:white;width:310px;position:fixed;inset:0 auto 0 0;overflow:auto;padding:28px 20px;font-size:14px}nav a{display:block;color:#edf6f6;padding:6px;border-radius:4px;text-decoration:none}nav a:hover,nav a.active{background:#236359}nav h3{color:#83dbc6;margin-top:24px}main{margin-left:310px;padding:3vw;max-width:1100px}section,#intro{padding:3vw;background:white;border-top:5px solid #08786d;margin-bottom:28px}h1{font-size:2em;line-height:1.15;letter-spacing:-.03em}h2{font-size:1.2em;margin-top:1.6em;color:#075e57}a{color:#006256}summary{cursor:pointer;color:#00665f;font-weight:700}details{padding:16px;background:#edf6f3;margin:20px 0}pre{font:14px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}.add{background:#c9efda;color:#09532e}.del{background:#fee2dc;color:#872b18}footer{display:flex;justify-content:space-between}#up{position:fixed;right:14px;bottom:15px;background:#102e41;color:white;padding:8px} @media(max-width:850px){nav{position:static;width:auto;max-height:42vh}main{margin:0}h1{font-size:1.55em}}@media print{body{font-size:10pt}nav,footer,#up{display:none}main{margin:0}section{break-before:page}h2{break-after:avoid}}h1{font-size:1.75em}pre{padding:16px;background:#102e41;color:#eef6fa;border-radius:8px}table{border-collapse:collapse;width:100%}td,th{padding:8px;text-align:left;border-bottom:1px solid #d5dfe6}#intro{overflow:auto}#menu h3{color:#8ce4d3}details{padding:12px}summary{cursor:pointer}</style><nav id="menu"><strong>TEAMAKADEMIE　/　32 × 60</strong><a href="#intro">Einstieg und Vorbereitung</a><h3>01　Custom Hooks und React Hook Form</h3><a href="#s01">01　useBooking als Schnittstelle zu useForm</a><a href="#s02">02　Eine Formularinstanz für mehrere Komponenten</a><a href="#s03">03　Validierung beim Verlassen des Felds</a><a href="#s04">04　Bedingte Felder mit useWatch</a><a href="#s05">05　Controller als Adapter für ein eigenes Feld</a><a href="#s06">06　Dynamische Teilnehmer mit useFieldArray</a><a href="#s07">07　Preisvorschau ohne zweiten State</a><a href="#s08">08　Entwurf verwerfen und Ausgangswerte verstehen</a><h3>02　Zod und fachliche Prüfungen</h3><a href="#s09">09　Ein Schema für den gesamten Entwurf</a><a href="#s10">10　zodResolver und verschachtelte Fehler</a><a href="#s11">11　Eine bedingte Pflichtangabe mit refine</a><a href="#s12">12　Doppelte Personen mit superRefine erkennen</a><a href="#s13">13　Eingabe und Ergebnis der Transformation</a><a href="#s14">14　Den Buchungsauftrag explizit aufbauen</a><a href="#s15">15　Kapazität als fachlicher Formularfehler</a><a href="#s16">16　Die Antwort der API absichern</a><h3>03　TanStack Query und HTTP</h3><a href="#s17">17　Den Katalog über HTTP laden</a><a href="#s18">18　Erstes Laden und Hintergrundfehler trennen</a><a href="#s19">19　Detailabfragen nach Kurs-ID</a><a href="#s20">20　Frische und Aufbewahrung messen</a><a href="#s21">21　Unabhängige Buchungshistorie</a><a href="#s22">22　Einen validierten Auftrag buchen</a><a href="#s23">23　Drei Cache-Einträge nachführen</a><a href="#s24">24　Serverfehler und konkurrierende Buchungen</a><h3>04　TanStack Router und Abnahme</h3><a href="#s25">25　Das vorhandene Portal unter einen Router setzen</a><a href="#s26">26　Direktlinks ersetzen die lokale Auswahl</a><a href="#s27">27　Einen teilbaren Verfügbarkeitsfilter entwickeln</a><a href="#s28">28　Den Filter über den Detailweg erhalten</a><a href="#s29">29　Router-Loader und Query-Cache verbinden</a><a href="#s30">30　Der Verlauf bekommt eine eigene Route</a><a href="#s31">31　Bestätigung aus der Serverantwort</a><a href="#s32">32　Abnahme unter realistischen Konflikten</a></nav><main><div id="intro"><h1 id="teamakademie--vom-formular-zur-gruppenbuchung">Teamakademie ·
+Vom Formular zur Gruppenbuchung</h1>
+<p><strong>32 PowerSessions zu je 60 Minuten · React 19 und TypeScript
+mit Vite</strong></p>
+<p>Ein Team meldet bis zu vier Personen für einen Kurs an. Der Entwurf
+darf während der Bearbeitung unvollständig sein. Ein abgesendeter
+Auftrag muss fachlich stimmen. Die API entscheidet anhand der aktuellen
+Kapazität über die Buchung. Der Verlauf zeigt nur bestätigte
+Aufträge.</p>
+<h2 id="voraussetzungen-und-einstieg">Voraussetzungen und Einstieg</h2>
+<p>Komponenten, State, Events, Listen, TypeScript und Promises werden
+vorausgesetzt. Die bekannten Grundlagen von useMutation werden in Stunde
+22 angewendet. Wer neu einsteigt, beginnt direkt mit dem zugehörigen
+Startordner.</p>
+<ol type="1">
+<li>Das Projektarchiv entpacken und im Ordner Akademie mit package.json
+ein Terminal öffnen. Empfohlen wird Node 24 mit npm. Beim ersten
+Installieren wird Zugriff auf die npm-Registry benötigt.</li>
+<li>Die Befehle einzeln ausführen. Die von Vite ausgegebene lokale
+Adresse öffnen.</li>
+</ol>
+<pre class="bash"><code>npm ci
+npm test
+npm run dev</code></pre>
+<ol start="3" type="1">
+<li>In der Übersicht die gewünschte Stunde auswählen. Bei Stunde 01 nur
+Dateien in <code>src/S01</code> bearbeiten. Der Link Ziel öffnet die
+vollständige Referenz in <code>src/Z01</code>. Der nächste Startordner
+entspricht dem Ziel der vorherigen Stunde. Eigene Varianten werden nicht
+automatisch weitergetragen.</li>
+<li>Zum Schluss <code>npm run build</code> ausführen. Der Typcheck
+erfasst alle Übungsstände. Bei einem Fehler in einem früheren Versuch
+die eigene Änderung sichern und dessen Startstand aus dem ZIP
+wiederherstellen.</li>
+<li>Die Labor-API wird vom Vite-Server bereitgestellt. Für die
+Produktionsvorschau nach dem Build <code>npx vite preview</code>
+verwenden. Eine bloße statische Kopie von dist enthält keinen
+Server.</li>
+</ol>
+<h2 id="testdaten">Testdaten</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Eingabe</th>
+<th>Beispiel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Kontakt</td>
+<td><a href="mailto:team@example.org">team@example.org</a></td>
+</tr>
+<tr class="even">
+<td>Personen</td>
+<td>Ada mit <a href="mailto:ada@example.org">ada@example.org</a>, Bea
+mit <a href="mailto:bea@example.org">bea@example.org</a>, Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a></td>
+</tr>
+<tr class="odd">
+<td>Format</td>
+<td>Online oder Vor Ort mit B12</td>
+</tr>
+<tr class="even">
+<td>Erinnerung</td>
+<td>1 Tag</td>
+</tr>
+<tr class="odd">
+<td>Ablehnung ab Stunde 22</td>
+<td><a href="mailto:belegt@example.org">belegt@example.org</a> als
+Kontakt</td>
+</tr>
+<tr class="even">
+<td>Anfangsbestand</td>
+<td>React 3 × 240 €, Barrierefreiheit 0 × 190 €, TypeScript 6 × 210
+€</td>
+</tr>
+</tbody>
+</table>
+<p>Pro Person wird ein Platz gebucht. Nur fiktive Daten verwenden. Der
+lokale Server teilt seine Daten zwischen Tabs und Stunden. Reload löscht
+den lokalen Entwurf und den Query-Cache, gebuchte Plätze bleiben
+erhalten. Die Schaltfläche Labordaten zurücksetzen löscht alle Buchungen
+dieser Serverinstanz. Sie ist für den Beginn eines Versuchs gedacht. Vor
+einem Zwei-Tab-Test einmal zurücksetzen und erst dann beide Tabs öffnen.
+Ein Neustart des Servers beginnt ebenfalls mit frischen Daten.</p>
+<h2 id="orientierung-im-code">Orientierung im Code</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Datei</th>
+<th>Aufgabe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>src/main.tsx</td>
+<td>Auswahl der Stunde, QueryClientProvider und Navigation im Labor</td>
+</tr>
+<tr class="even">
+<td>src/api.ts und server.mjs</td>
+<td>HTTP-Transport und Laborserver mit 400 ms Wartezeit</td>
+</tr>
+<tr class="odd">
+<td>src/client.ts</td>
+<td>Gemeinsamer QueryClient ohne automatische Wiederholungen und ohne
+Fokus-Refetch</td>
+</tr>
+<tr class="even">
+<td>App.tsx</td>
+<td>Seiten, Darstellung und später der Routenbaum</td>
+</tr>
+<tr class="odd">
+<td>useBooking.ts</td>
+<td>Formulareinstieg, Submit und ab Stunde 22 die Mutation</td>
+</tr>
+<tr class="even">
+<td>Fields.tsx</td>
+<td>Formularkomponenten ab Stunde 02</td>
+</tr>
+<tr class="odd">
+<td>model.ts</td>
+<td>Schemas und Auftragsbildung ab Stunde 09</td>
+</tr>
+<tr class="even">
+<td>queries.ts</td>
+<td>Optionen für die Datenabfragen ab Stunde 17</td>
+</tr>
+</tbody>
+</table>
+<p>Die Labor-API simuliert ausgewählte Regeln. Sie hat keine Anmeldung,
+keine dauerhafte Datenbank und keine produktionsreife Eingabeprüfung. Es
+werden keine E-Mails verschickt. Der Picker ist eine eigene
+React-Komponente. Für KoliBri müssen die Event- und Fokus-Schnittstellen
+der tatsächlich eingesetzten Version geprüft werden.</p>
+<h2 id="hinweise-für-die-kursleitung">Hinweise für die Kursleitung</h2>
+<p>Beginne jede Stunde mit der Startansicht. Zeige den Zielstand erst
+nach der Vorhersage. Im Live Coding jeweils nur den entscheidenden
+Mechanismus demonstrieren. Die Gruppe ergänzt die Integration selbst.
+Nutze den Codevergleich am Ende der Seite, wenn ein Paar nicht
+weiterkommt. Plus steht für eine Ergänzung, Minus für eine entfernte
+Zeile. Die vollständige Lösung ist über Ziel im Projekt verfügbar.</p>
+<p><strong>Zeitmanagement.</strong> Plane 5 Minuten für den Rückgriff,
+10 für die Erklärung, 10 für den Versuch, 20 für die Aufgabe, 10 für die
+Abnahme und 5 für die Lernkontrolle. Nach zehn Minuten Partnerarbeit
+wechseln die Rollen. Die Vertiefung ersetzt verbleibende Übungszeit. Bei
+Zeitdruck den Zielstand öffnen und die Abnahme gemeinsam
+durchführen.</p>
+<p><strong>Diagnose.</strong> Vergib an jedem Modulende bis zu drei
+Punkte. Je ein Punkt gilt dem nachvollziehbaren Normalfall, dem selbst
+ausgeführten Fehlerfall und einer Erklärung am Code. Bei weniger als
+zwei Punkten den fehlenden Nachweis in den ersten fünf Minuten der
+Folgestunde erneut aufgreifen.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Ende</th>
+<th>Nachweis</th>
+<th>Typische Lücke</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>08</td>
+<td>Zweite Person hinzufügen, erste löschen, Entwurf verwerfen</td>
+<td>Index und Identität verwechselt</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>Online-Auftrag ohne Raum und mit numerischen Tagen erklären</td>
+<td>Rohdaten und Ergebnis verwechselt</td>
+</tr>
+<tr class="odd">
+<td>24</td>
+<td>422 und 409 im Netzwerk-Tab unterscheiden</td>
+<td>Feldfehler und veraltete Kapazität vermischt</td>
+</tr>
+<tr class="even">
+<td>32</td>
+<td>Zwei Buchungen, 720 € und ein freier Kurs im Filter</td>
+<td>Filter, Cache oder Belege doppelt gespeichert</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Für Confluence.</strong> Als übergeordnete Seite die
+Übersicht verwenden. Darunter vier Modulseiten mit je acht nummerierten
+Unterseiten anlegen. Die 32 Dateien im Confluence-Paket enthalten keine
+Musterlösungen. Im Dozentenpaket stehen die vollständigen
+Unterrichtsseiten einschließlich Antworten. Beide Fassungen haben
+dieselben Nummern. Den Dozentenbereich getrennt halten. Die
+Markdown-Dateien verwenden Überschriften, Listen, Tabellen und
+Codeblöcke. Der Importweg hängt von der jeweiligen
+Confluence-Installation ab. Der Kurs setzt keine Confluence-Makros
+voraus.</p>
+</div><section id="s01"><h1 id="01--usebooking-als-schnittstelle-zu-useform">01 · useBooking als
+Schnittstelle zu useForm</h1>
+<p><strong>Teamakademie · Modul 1 · Custom Hooks und React Hook Form ·
+60 Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S01/</code> ·
+<code>App.tsx</code>, <code>useBooking.ts</code> neu</p>
+<p><strong>Lernziel</strong> · Du kannst den Weg vom Eingabefeld über
+useBooking bis zum Submit-Callback erklären und im Debugger zeigen.</p>
+<p>Verwendet nur fiktive Eingaben.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Öffnet das Kursgerüst. Bestimmt, wo die Kursdaten herkommen und
+welche Komponente den ersten Entwurf besitzen soll.</p>
+<p><strong>Erwarteter Anschluss</strong> · Booking erhält den Kurs als
+Prop. Der Hook wird dort genau einmal aufgerufen.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Das Team will den Submit-Ablauf ändern, ohne die
+Eingabefelder anzufassen. Welche Funktion soll dafür verantwortlich
+sein?</strong></p>
+<p>Die Komponente kennt die Anordnung der Felder. Der Hook kennt den
+Anfangszustand und den Weg vom Submit zum geprüften Wert. useForm
+liefert ein Objekt mit Methoden. handleSubmit nimmt eine Funktion
+entgegen und baut daraus einen Eventhandler. Erst beim Absenden liest
+dieser die registrierten Werte. Die Rückgabe {form, submit} ist eine
+bewusste erste Schnittstelle, die wir später erweitern.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const submit = form.handleSubmit(onValid) // später im JSX: onSubmit={submit}</code></pre>
+<p>Welche beiden Funktionen existieren hier vor dem ersten
+Tastendruck?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · onValid enthält den
+fachlichen Erfolgsweg. submit ist der erzeugte Handler für das
+Formularereignis.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Schreibe die drei Stationen register, handleSubmit und Callback an
+die Tafel. Setze einen Breakpoint beim Erzeugen von submit und einen in
+console.log. Tippe Ada und drücke Enter. Lass die Gruppe anhand der
+Reihenfolge erklären, weshalb submit ohne Klammern am Formular
+steht.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wenn der Callback schon
+beim Rendern läuft, wurde er beim Übergeben ausgeführt. Zeige den
+Unterschied zwischen einer Funktion und ihrem Rückgabewert am
+Breakpoint.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Lege useBooking.ts an.</li>
+<li>Definiere Draft mit contact als String und initialisiere useForm mit
+leerem Kontakt.</li>
+<li>Gib form und submit zurück.</li>
+<li>Verbinde in Booking das Feld mit form.register und das Formular mit
+submit.</li>
+<li>Protokolliere den Entwurf.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Rendere zwei
+Booking-Instanzen. Belege durch verschiedene Eingaben, dass beide
+getrennt bleiben.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Tippen erzeugt keine Abgabe. Enter und Prüfen liefern jeweils genau
+ein Objekt mit contact. Die Kursanzeige bleibt stehen.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Was teilt ein zweiter Aufruf von useBooking mit dem ersten?</p>
+<p><strong>Musterantwort</strong> · Er verwendet dieselbe
+Implementierung. Jede Instanz erhält ihre eigene Formularsteuerung.</p>
+<p>Nächste Stunde · Eine Formularinstanz für mehrere Komponenten.
+Contact soll ausgelagert werden. Weshalb fehlt die Eingabe im
+Elternformular, wenn Contact selbst useBooking aufruft?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://react.dev/learn/reusing-logic-with-custom-hooks">Custom
+Hooks</a> · <a
+href="https://react-hook-form.com/docs/useform">useForm</a> · <a
+href="https://react-hook-form.com/docs/useform">Formular-API</a></p>
+<details><summary>Codevergleich · src/Z01/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -1,4 +1,6 @@
+ import { demo, type Course } from &quot;../api&quot;;
++import { useBooking } from &quot;./useBooking&quot;;
+ export function Booking({ course }: { course: Course }) {
++  const { form, submit } = useBooking();
+   return (
+     &lt;section&gt;
+@@ -7,5 +9,11 @@
+         {course.free} frei · {course.price} € pro Person
+       &lt;/p&gt;
+-      &lt;p&gt;Anmeldung vorbereiten&lt;/p&gt;
++      &lt;form noValidate onSubmit={submit}&gt;
++        &lt;label&gt;
++          Kontakt
++          &lt;input {...form.register(&quot;contact&quot;)} /&gt;
++        &lt;/label&gt;
++        &lt;button&gt;Prüfen&lt;/button&gt;
++      &lt;/form&gt;
+     &lt;/section&gt;
+   );</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -0,0 +1,7 @@
++import { useForm } from &quot;react-hook-form&quot;;
++export type Draft = { contact: string };
++export function useBooking() {
++  const form = useForm&lt;Draft&gt;({ defaultValues: { contact: &quot;&quot; } });
++  const submit = form.handleSubmit((data) =&gt; console.log(&quot;Entwurf&quot;, data));
++  return { form, submit };
++}</code></pre>
+</details><footer><a href="#s02">Weiter →</a></footer></section><section id="s02"><h1 id="02--eine-formularinstanz-für-mehrere-komponenten">02 · Eine
+Formularinstanz für mehrere Komponenten</h1>
+<p><strong>Teamakademie · Modul 1 · Custom Hooks und React Hook Form ·
+60 Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S02/</code> ·
+<code>App.tsx</code>, <code>Fields.tsx</code> neu</p>
+<p><strong>Lernziel</strong> · Du kannst ein Formular auf mehrere
+Komponenten verteilen und nachweisen, dass alle dieselbe Formularinstanz
+verwenden.</p>
+<p>Verwendet nur fiktive Eingaben.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 01 · Was teilt ein zweiter Aufruf von useBooking mit
+dem ersten?</p>
+<p><strong>Erwarteter Anschluss</strong> · Er verwendet dieselbe
+Implementierung. Jede Instanz erhält ihre eigene Formularsteuerung.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Contact soll ausgelagert werden. Weshalb fehlt die Eingabe im
+Elternformular, wenn Contact selbst useBooking aufruft?</strong></p>
+<p>Ein Hook-Aufruf gehört zur aufrufenden Komponente. Zwei Aufrufe
+erzeugen zwei unabhängige Formulare. FormProvider stellt die Methoden
+einer konkreten Instanz für Nachfahren bereit. useFormContext liest die
+nächstgelegene Instanz. Der Typparameter hilft dem Editor, er verbindet
+keine Objekte zur Laufzeit.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const { register } = useFormContext&lt;Draft&gt;()</code></pre>
+<p>Woher kommt die hier gelesene Instanz?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Aus dem nächstgelegenen
+FormProvider oberhalb der Komponente im React-Baum.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Baue absichtlich ein zweites useBooking in Contact ein. Tippe <a
+href="mailto:team@example.org">team@example.org</a> und sende im
+Elternteil ab. Zeige den leeren Wert im ersten Formular. Ersetze den
+zweiten Aufruf durch useFormContext und wiederhole exakt dieselbe
+Eingabe.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Bei fehlendem Kontext
+die Grenze des Providers im React-Baum prüfen. Ein Provider, den eine
+Komponente erst zurückgibt, steht einem Hook in derselben Komponente
+noch nicht zur Verfügung.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Verschiebe Contact in Fields.tsx.</li>
+<li>Lege FormProvider mit allen Formularmethoden um das Formular.</li>
+<li>Verwende useFormContext mit Draft in Contact.</li>
+<li>Behalte genau einen useBooking-Aufruf.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Setze eine zweite
+Anzeige neben Contact und bestimme, welchen Provider sie liest.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Der Kontakt gelangt aus der Kindkomponente in den Submit des
+Elternteils. Ein zusätzlicher Layout-Wrapper zwischen Provider und
+Contact ändert nichts.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Wann sind zwei Provider sinnvoll?</p>
+<p><strong>Musterantwort</strong> · Bei zwei unabhängigen Entwürfen mit
+jeweils eigener Abgabe und eigenem Reset.</p>
+<p>Nächste Stunde · Validierung beim Verlassen des Felds. Ein
+Kontaktfehler soll erst beim Verlassen erscheinen. Welche Rolle spielen
+Ereignis, Regel und Darstellung?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://react.dev/learn/reusing-logic-with-custom-hooks">Custom
+Hooks</a> · <a
+href="https://react-hook-form.com/docs/useform">useForm</a> · <a
+href="https://react-hook-form.com/docs/useformcontext">Formular-API</a></p>
+<details><summary>Codevergleich · src/Z02/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -1,4 +1,6 @@
+ import { demo, type Course } from &quot;../api&quot;;
+ import { useBooking } from &quot;./useBooking&quot;;
++import { FormProvider } from &quot;react-hook-form&quot;;
++import { Contact } from &quot;./Fields&quot;;
+ export function Booking({ course }: { course: Course }) {
+   const { form, submit } = useBooking();
+@@ -9,11 +11,10 @@
+         {course.free} frei · {course.price} € pro Person
+       &lt;/p&gt;
+-      &lt;form noValidate onSubmit={submit}&gt;
+-        &lt;label&gt;
+-          Kontakt
+-          &lt;input {...form.register(&quot;contact&quot;)} /&gt;
+-        &lt;/label&gt;
+-        &lt;button&gt;Prüfen&lt;/button&gt;
+-      &lt;/form&gt;
++      &lt;FormProvider {...form}&gt;
++        &lt;form noValidate onSubmit={submit}&gt;
++          &lt;Contact /&gt;
++          &lt;button&gt;Prüfen&lt;/button&gt;
++        &lt;/form&gt;
++      &lt;/FormProvider&gt;
+     &lt;/section&gt;
+   );</code></pre>
+<h3 id="fieldstsx">Fields.tsx</h3>
+<pre class="diff"><code>--- Start/Fields.tsx
++++ Ziel/Fields.tsx
+@@ -0,0 +1,11 @@
++import { useFormContext } from &quot;react-hook-form&quot;;
++import type { Draft } from &quot;./useBooking&quot;;
++export function Contact() {
++  const { register } = useFormContext&lt;Draft&gt;();
++  return (
++    &lt;label&gt;
++      Kontakt
++      &lt;input {...register(&quot;contact&quot;)} /&gt;
++    &lt;/label&gt;
++  );
++}</code></pre>
+</details><footer><a href="#s01">← Zurück</a><a href="#s03">Weiter →</a></footer></section><section id="s03"><h1 id="03--validierung-beim-verlassen-des-felds">03 · Validierung beim
+Verlassen des Felds</h1>
+<p><strong>Teamakademie · Modul 1 · Custom Hooks und React Hook Form ·
+60 Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S03/</code> ·
+<code>Fields.tsx</code>, <code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst vorhersagen, wann ein Fehler
+erscheint, und ihn mit dem richtigen Feld verknüpfen.</p>
+<p>Verwendet nur fiktive Eingaben.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 02 · Wann sind zwei Provider sinnvoll?</p>
+<p><strong>Erwarteter Anschluss</strong> · Bei zwei unabhängigen
+Entwürfen mit jeweils eigener Abgabe und eigenem Reset.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Ein Kontaktfehler soll erst beim Verlassen erscheinen. Welche
+Rolle spielen Ereignis, Regel und Darstellung?</strong></p>
+<p>mode bestimmt den ersten Prüfzeitpunkt. Die Regel entscheidet über
+das Ergebnis. errors liefert die Meldung für die Oberfläche. Nach einem
+fehlerhaften Submit gilt für betroffene Felder standardmäßig
+reValidateMode onChange. Die vereinfachte Prüfung auf @ dient hier
+allein dem Vergleich der Ereignisse.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>validate: value =&gt; value.includes(&quot;@&quot;) || &quot;Kontakt prüfen&quot;</code></pre>
+<p>Welche beiden Arten von Rückgabewerten kann die Regel erzeugen?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Bei Erfolg true, bei Fehler
+einen String mit der Meldung.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Gib abc ein, bleibe im Feld, drücke Tab und ergänze @. Wiederhole den
+Versuch nach einem ungültigen Submit. Markiere für beide Durchgänge den
+ersten Zeitpunkt, zu dem sich die Meldung ändert.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wer die Fehlermeldung
+unabhängig von errors in eigenem State hält, muss beide Zustände
+synchronisieren. Entferne den zusätzlichen State im Versuch.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Konfiguriere onBlur im Hook.</li>
+<li>Liefere über validate true oder Kontakt prüfen.</li>
+<li>Verknüpfe den Meldungsbereich über aria-describedby und setze
+aria-invalid aus dem Fehlerzustand.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Vergleiche bei drei
+Tastendrücken die Aufrufzahlen für onChange und onBlur.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>abc zeigt beim Tabwechsel einen Hinweis. Ein ungültiger Submit
+erzeugt keinen erfolgreichen Logeintrag. Korrigiere danach zu <a
+href="mailto:team@example.org">team@example.org</a> und beobachte den
+Hinweis.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum akzeptiert die Regel ein einzelnes @?</p>
+<p><strong>Musterantwort</strong> · Sie prüft ausschließlich das
+Vorkommen dieses Zeichens. Das vollständige Schema folgt in Stunde
+09.</p>
+<p>Nächste Stunde · Bedingte Felder mit useWatch. Das Feld Raum soll nur
+bei Vor Ort sichtbar sein. Was passiert mit seinem Wert beim
+Ausblenden?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://react.dev/learn/reusing-logic-with-custom-hooks">Custom
+Hooks</a> · <a
+href="https://react-hook-form.com/docs/useform">useForm</a> · <a
+href="https://react-hook-form.com/docs/useform/register">Formular-API</a></p>
+<details><summary>Codevergleich · src/Z03/</summary><h3 id="fieldstsx">Fields.tsx</h3>
+<pre class="diff"><code>--- Start/Fields.tsx
++++ Ziel/Fields.tsx
+@@ -2,10 +2,24 @@
+ import type { Draft } from &quot;./useBooking&quot;;
+ export function Contact() {
+-  const { register } = useFormContext&lt;Draft&gt;();
++  const {
++    register,
++    formState: { errors },
++  } = useFormContext&lt;Draft&gt;();
+   return (
+-    &lt;label&gt;
+-      Kontakt
+-      &lt;input {...register(&quot;contact&quot;)} /&gt;
+-    &lt;/label&gt;
++    &lt;&gt;
++      &lt;label&gt;
++        Kontakt
++        &lt;input
++          aria-invalid={!!errors.contact}
++          aria-describedby=&quot;contact-error&quot;
++          {...register(&quot;contact&quot;, {
++            validate: (v) =&gt; v.includes(&quot;@&quot;) || &quot;Kontakt prüfen&quot;,
++          })}
++        /&gt;
++      &lt;/label&gt;
++      &lt;p role=&quot;alert&quot; id=&quot;contact-error&quot;&gt;
++        {errors.contact?.message}
++      &lt;/p&gt;
++    &lt;/&gt;
+   );
+ }</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -2,5 +2,8 @@
+ export type Draft = { contact: string };
+ export function useBooking() {
+-  const form = useForm&lt;Draft&gt;({ defaultValues: { contact: &quot;&quot; } });
++  const form = useForm&lt;Draft&gt;({
++    mode: &quot;onBlur&quot;,
++    defaultValues: { contact: &quot;&quot; },
++  });
+   const submit = form.handleSubmit((data) =&gt; console.log(&quot;Entwurf&quot;, data));
+   return { form, submit };</code></pre>
+</details><footer><a href="#s02">← Zurück</a><a href="#s04">Weiter →</a></footer></section><section id="s04"><h1 id="04--bedingte-felder-mit-usewatch">04 · Bedingte Felder mit
+useWatch</h1>
+<p><strong>Teamakademie · Modul 1 · Custom Hooks und React Hook Form ·
+60 Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S04/</code> ·
+<code>App.tsx</code>, <code>Fields.tsx</code>,
+<code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst die Sichtbarkeit eines Felds
+von einem anderen Wert abhängig machen und den ausgeblendeten Wert im
+Entwurf überprüfen.</p>
+<p>Verwendet nur fiktive Eingaben.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 03 · Warum akzeptiert die Regel ein einzelnes @?</p>
+<p><strong>Erwarteter Anschluss</strong> · Sie prüft ausschließlich das
+Vorkommen dieses Zeichens. Das vollständige Schema folgt in Stunde
+09.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Das Feld Raum soll nur bei Vor Ort sichtbar sein. Was
+passiert mit seinem Wert beim Ausblenden?</strong></p>
+<p>useWatch abonniert das Feld mode an der vorhandenen Steuerung. Eine
+Änderung löst die Neuberechnung der betroffenen Ansicht aus. Mit dem
+Standard shouldUnregister false darf ein ausgeblendeter Wert im Entwurf
+bleiben. Sichtbarkeit, fachliche Gültigkeit und späterer Versand sind
+drei getrennte Entscheidungen.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const mode = useWatch({ control, name: &quot;mode&quot; })</code></pre>
+<p>Welche Komponente sollte diesen Wert abonnieren?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Delivery entscheidet über
+das Raumfeld. Diese Komponente benötigt den aktuellen Wert.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Schreibe zuerst getValues für mode in den Renderpfad. Wechsle das
+Format ohne andere Aktion. Vergleiche nach dem Umbau auf useWatch. Zeige
+anschließend im Submit, dass ein verborgener Raum noch im Entwurf stehen
+kann.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Zufällige
+Renderdurchläufe können getValues aktuell erscheinen lassen. Die
+entscheidende Frage lautet, wer die Komponente über eine Änderung
+informiert.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Erweitere Draft um mode mit online oder onsite und room.</li>
+<li>Initialisiere beides.</li>
+<li>Implementiere Delivery mit nativem Select, useWatch für mode und
+bedingt eingeblendetem Raumfeld.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Wiederhole den Wechsel
+mit shouldUnregister true und dokumentiere die Auswirkung.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Vor Ort zeigt Raum. Trage B12 ein, schalte auf Online und wieder
+zurück. B12 bleibt erhalten. Bei Online ist das Feld verborgen.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum entfernen wir room nicht sofort?</p>
+<p><strong>Musterantwort</strong> · Beim versehentlichen Umschalten soll
+die Eingabe erhalten bleiben. Der Auftrag filtert sie später heraus.</p>
+<p>Nächste Stunde · Controller als Adapter für ein eigenes Feld. Die
+UI-Komponente erwartet current und choose. Wie lässt sie sich einbinden,
+wenn sie kein normales Change-Event liefert?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://react.dev/learn/reusing-logic-with-custom-hooks">Custom
+Hooks</a> · <a
+href="https://react-hook-form.com/docs/useform">useForm</a> · <a
+href="https://react-hook-form.com/docs/usewatch">Formular-API</a></p>
+<details><summary>Codevergleich · src/Z04/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -2,5 +2,5 @@
+ import { useBooking } from &quot;./useBooking&quot;;
+ import { FormProvider } from &quot;react-hook-form&quot;;
+-import { Contact } from &quot;./Fields&quot;;
++import { Contact, Delivery } from &quot;./Fields&quot;;
+ export function Booking({ course }: { course: Course }) {
+   const { form, submit } = useBooking();
+@@ -14,4 +14,5 @@
+         &lt;form noValidate onSubmit={submit}&gt;
+           &lt;Contact /&gt;
++          &lt;Delivery /&gt;
+           &lt;button&gt;Prüfen&lt;/button&gt;
+         &lt;/form&gt;</code></pre>
+<h3 id="fieldstsx">Fields.tsx</h3>
+<pre class="diff"><code>--- Start/Fields.tsx
++++ Ziel/Fields.tsx
+@@ -1,3 +1,3 @@
+-import { useFormContext } from &quot;react-hook-form&quot;;
++import { useFormContext, useWatch } from &quot;react-hook-form&quot;;
+ import type { Draft } from &quot;./useBooking&quot;;
+ export function Contact() {
+@@ -24,2 +24,23 @@
+   );
+ }
++export function Delivery() {
++  const { control, register } = useFormContext&lt;Draft&gt;();
++  const mode = useWatch({ control, name: &quot;mode&quot; });
++  return (
++    &lt;&gt;
++      &lt;label&gt;
++        Format
++        &lt;select {...register(&quot;mode&quot;)}&gt;
++          &lt;option value=&quot;online&quot;&gt;Online&lt;/option&gt;
++          &lt;option value=&quot;onsite&quot;&gt;Vor Ort&lt;/option&gt;
++        &lt;/select&gt;
++      &lt;/label&gt;
++      {mode === &quot;onsite&quot; &amp;&amp; (
++        &lt;label&gt;
++          Raum
++          &lt;input {...register(&quot;room&quot;)} /&gt;
++        &lt;/label&gt;
++      )}
++    &lt;/&gt;
++  );
++}</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -1,8 +1,12 @@
+ import { useForm } from &quot;react-hook-form&quot;;
+-export type Draft = { contact: string };
++export type Draft = {
++  contact: string;
++  mode: &quot;online&quot; | &quot;onsite&quot;;
++  room: string;
++};
+ export function useBooking() {
+   const form = useForm&lt;Draft&gt;({
+     mode: &quot;onBlur&quot;,
+-    defaultValues: { contact: &quot;&quot; },
++    defaultValues: { contact: &quot;&quot;, mode: &quot;online&quot;, room: &quot;&quot; },
+   });
+   const submit = form.handleSubmit((data) =&gt; console.log(&quot;Entwurf&quot;, data));</code></pre>
+</details><footer><a href="#s03">← Zurück</a><a href="#s05">Weiter →</a></footer></section><section id="s05"><h1 id="05--controller-als-adapter-für-ein-eigenes-feld">05 · Controller
+als Adapter für ein eigenes Feld</h1>
+<p><strong>Teamakademie · Modul 1 · Custom Hooks und React Hook Form ·
+60 Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S05/</code> ·
+<code>Fields.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst die Schnittstelle eines eigenen
+Eingabeelements mit dem Feldvertrag von Controller verbinden.</p>
+<p>Verwendet nur fiktive Eingaben.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 04 · Warum entfernen wir room nicht sofort?</p>
+<p><strong>Erwarteter Anschluss</strong> · Beim versehentlichen
+Umschalten soll die Eingabe erhalten bleiben. Der Auftrag filtert sie
+später heraus.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Die UI-Komponente erwartet current und choose. Wie lässt sie
+sich einbinden, wenn sie kein normales Change-Event
+liefert?</strong></p>
+<p>Controller übersetzt zwischen der Formularsteuerung und einem anderen
+Komponentenvertrag. value liefert den aktuellen Wert, onChange empfängt
+die Änderung, onBlur meldet das Verlassen und ref ermöglicht die
+Fokussierung. Die Oberfläche darf einen anderen Namen für jede dieser
+Funktionen verwenden.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>&lt;FormatPicker current={field.value} choose={field.onChange} leave={field.onBlur} focus={field.ref} /&gt;</code></pre>
+<p>Welcher Weg führt vom Nutzer zum Formular und welcher zurück?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · choose meldet die Änderung,
+current transportiert den gespeicherten Wert in die Anzeige.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Verdrahte zunächst nur current mit einem festen Wert. Zeige, wie die
+Auswahl zurückspringt. Verbinde danach choose und prüfe per setFocus,
+wohin die Ref zeigt. Zeichne zwei Pfeile für Wert und Rückmeldung.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Ein zusätzliches
+register erzeugt konkurrierende Handler. Prüfe bei einem späteren
+KoliBri-Einsatz erst die Eventsignatur und das fokussierbare Element der
+eingesetzten Version.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Extrahiere FormatPicker mit current, choose, leave und focus.</li>
+<li>Binde ihn über Controller an mode.</li>
+<li>Entferne register für dieses Feld.</li>
+<li>Delivery soll weiter mit useWatch reagieren.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Benenne die vier
+Adapter-Props um, ohne die Formularlogik zu ändern.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Die Wahl Vor Ort bleibt sichtbar, der Raum erscheint und der Submit
+enthält onsite. Die Tastatur erreicht weiterhin das Select.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Weshalb reicht nur onChange nicht aus?</p>
+<p><strong>Musterantwort</strong> · Ein kontrolliertes Feld benötigt
+seinen aktuellen Wert zurück. Für Blur-Prüfung und programmgesteuerten
+Fokus kommen weitere Verbindungen hinzu.</p>
+<p>Nächste Stunde · Dynamische Teilnehmer mit useFieldArray. Nach dem
+Entfernen der ersten Person darf die zweite Person ihre Eingaben nicht
+verlieren. Welche Identität bleibt stabil?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://react.dev/learn/reusing-logic-with-custom-hooks">Custom
+Hooks</a> · <a
+href="https://react-hook-form.com/docs/useform">useForm</a> · <a
+href="https://react-hook-form.com/docs/usecontroller/controller">Formular-API</a></p>
+<details><summary>Codevergleich · src/Z05/</summary><h3 id="fieldstsx">Fields.tsx</h3>
+<pre class="diff"><code>--- Start/Fields.tsx
++++ Ziel/Fields.tsx
+@@ -1,3 +1,3 @@
+-import { useFormContext, useWatch } from &quot;react-hook-form&quot;;
++import { useFormContext, useWatch, Controller } from &quot;react-hook-form&quot;;
+ import type { Draft } from &quot;./useBooking&quot;;
+ export function Contact() {
+@@ -29,11 +29,16 @@
+   return (
+     &lt;&gt;
+-      &lt;label&gt;
+-        Format
+-        &lt;select {...register(&quot;mode&quot;)}&gt;
+-          &lt;option value=&quot;online&quot;&gt;Online&lt;/option&gt;
+-          &lt;option value=&quot;onsite&quot;&gt;Vor Ort&lt;/option&gt;
+-        &lt;/select&gt;
+-      &lt;/label&gt;
++      &lt;Controller
++        name=&quot;mode&quot;
++        control={control}
++        render={({ field }) =&gt; (
++          &lt;FormatPicker
++            current={field.value}
++            choose={field.onChange}
++            leave={field.onBlur}
++            focus={field.ref}
++          /&gt;
++        )}
++      /&gt;
+       {mode === &quot;onsite&quot; &amp;&amp; (
+         &lt;label&gt;
+@@ -45,2 +50,25 @@
+   );
+ }
++function FormatPicker(p: {
++  current: Draft[&quot;mode&quot;];
++  choose: (v: Draft[&quot;mode&quot;]) =&gt; void;
++  leave: () =&gt; void;
++  focus: (e: HTMLSelectElement | null) =&gt; void;
++}) {
++  return (
++    &lt;label&gt;
++      Format
++      &lt;select
++        ref={p.focus}
++        value={p.current}
++        onChange={(e) =&gt;
++          p.choose(e.target.value === &quot;onsite&quot; ? &quot;onsite&quot; : &quot;online&quot;)
++        }
++        onBlur={p.leave}
++      &gt;
++        &lt;option value=&quot;online&quot;&gt;Online&lt;/option&gt;
++        &lt;option value=&quot;onsite&quot;&gt;Vor Ort&lt;/option&gt;
++      &lt;/select&gt;
++    &lt;/label&gt;
++  );
++}</code></pre>
+</details><footer><a href="#s04">← Zurück</a><a href="#s06">Weiter →</a></footer></section><section id="s06"><h1 id="06--dynamische-teilnehmer-mit-usefieldarray">06 · Dynamische
+Teilnehmer mit useFieldArray</h1>
+<p><strong>Teamakademie · Modul 1 · Custom Hooks und React Hook Form ·
+60 Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S06/</code> ·
+<code>App.tsx</code>, <code>Fields.tsx</code>,
+<code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst Zeilen hinzufügen und
+entfernen, ohne Eingaben einer falschen Person zuzuordnen.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 05 · Weshalb reicht nur onChange nicht aus?</p>
+<p><strong>Erwarteter Anschluss</strong> · Ein kontrolliertes Feld
+benötigt seinen aktuellen Wert zurück. Für Blur-Prüfung und
+programmgesteuerten Fokus kommen weitere Verbindungen hinzu.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Nach dem Entfernen der ersten Person darf die zweite Person
+ihre Eingaben nicht verlieren. Welche Identität bleibt
+stabil?</strong></p>
+<p>fields beschreibt die Struktur der Liste. field.id dient React als
+stabiler Key. Der Index gehört zum aktuellen Feldpfad und kann sich nach
+remove ändern. Bei append übergeben wir ein vollständiges
+Ausgangsobjekt. Für laufende Änderungen eines Feldwerts eignen sich
+registrierte Felder oder ein Abonnement.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const path = `people.${index}.email` as const</code></pre>
+<p>Was passiert nach dem Löschen der ersten Zeile mit dem zweiten
+Pfad?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Aus people.1.email wird
+people.0.email. Der React-Key bleibt an derselben Zeile.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Lege Ada, Bea und Cem an. Schreibe für jede Zeile ID, Index und Pfad
+auf. Entferne Ada. Lass erklären, warum Bea nun unter people.0.name
+erreichbar ist, obwohl die React-Identität bestehen bleibt.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Bei unerwarteten
+Submits fehlt häufig type=button. Bei wandernden Werten zuerst den Key
+und anschließend den registrierten Pfad prüfen.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Ergänze people mit name und email sowie einer initialen Zeile.</li>
+<li>Implementiere People mit append und remove.</li>
+<li>Begrenze die Oberfläche auf eine bis vier Personen.</li>
+<li>Verwende row.id als Key und den Index im Feldnamen.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Ergänze move und prüfe,
+ob E-Mail und Name gemeinsam die Position wechseln.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Nach Entfernen der ersten Zeile bleiben Bea und Cem korrekt
+zugeordnet. Bei einer Person ist Entfernen gesperrt. Bei vier Personen
+ist Hinzufügen gesperrt. Kein Listenbutton sendet ab.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum ist eine generierte Zeilen-ID keine fachliche
+Teilnehmer-ID?</p>
+<p><strong>Musterantwort</strong> · Sie dient der Identität im Formular
+und hat keine garantierte Bedeutung in der API.</p>
+<p>Nächste Stunde · Preisvorschau ohne zweiten State. Welche Daten
+bestimmen den Gesamtpreis und wann kann eine gespeicherte Summe
+veralten?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://react.dev/learn/reusing-logic-with-custom-hooks">Custom
+Hooks</a> · <a
+href="https://react-hook-form.com/docs/useform">useForm</a> · <a
+href="https://react-hook-form.com/docs/usefieldarray">Formular-API</a></p>
+<details><summary>Codevergleich · src/Z06/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -2,5 +2,5 @@
+ import { useBooking } from &quot;./useBooking&quot;;
+ import { FormProvider } from &quot;react-hook-form&quot;;
+-import { Contact, Delivery } from &quot;./Fields&quot;;
++import { Contact, Delivery, People } from &quot;./Fields&quot;;
+ export function Booking({ course }: { course: Course }) {
+   const { form, submit } = useBooking();
+@@ -15,4 +15,5 @@
+           &lt;Contact /&gt;
+           &lt;Delivery /&gt;
++          &lt;People /&gt;
+           &lt;button&gt;Prüfen&lt;/button&gt;
+         &lt;/form&gt;</code></pre>
+<h3 id="fieldstsx">Fields.tsx</h3>
+<pre class="diff"><code>--- Start/Fields.tsx
++++ Ziel/Fields.tsx
+@@ -1,3 +1,8 @@
+-import { useFormContext, useWatch, Controller } from &quot;react-hook-form&quot;;
++import {
++  useFormContext,
++  useWatch,
++  Controller,
++  useFieldArray,
++} from &quot;react-hook-form&quot;;
+ import type { Draft } from &quot;./useBooking&quot;;
+ export function Contact() {
+@@ -73,2 +78,37 @@
+   );
+ }
++export function People() {
++  const { control, register } = useFormContext&lt;Draft&gt;();
++  const { fields, append, remove } = useFieldArray({ control, name: &quot;people&quot; });
++  return (
++    &lt;fieldset&gt;
++      &lt;legend&gt;Teilnehmer&lt;/legend&gt;
++      {fields.map((row, i) =&gt; (
++        &lt;div className=&quot;row&quot; key={row.id}&gt;
++          &lt;label&gt;
++            Name {i + 1}
++            &lt;input {...register(`people.${i}.name`)} /&gt;
++          &lt;/label&gt;
++          &lt;label&gt;
++            E-Mail {i + 1}
++            &lt;input {...register(`people.${i}.email`)} /&gt;
++          &lt;/label&gt;
++          &lt;button
++            type=&quot;button&quot;
++            disabled={fields.length === 1}
++            onClick={() =&gt; remove(i)}
++          &gt;
++            Entfernen
++          &lt;/button&gt;
++        &lt;/div&gt;
++      ))}
++      &lt;button
++        type=&quot;button&quot;
++        disabled={fields.length &gt;= 4}
++        onClick={() =&gt; append({ name: &quot;&quot;, email: &quot;&quot; })}
++      &gt;
++        Person hinzufügen
++      &lt;/button&gt;
++    &lt;/fieldset&gt;
++  );
++}</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -4,9 +4,15 @@
+   mode: &quot;online&quot; | &quot;onsite&quot;;
+   room: string;
++  people: { name: string; email: string }[];
+ };
+ export function useBooking() {
+   const form = useForm&lt;Draft&gt;({
+     mode: &quot;onBlur&quot;,
+-    defaultValues: { contact: &quot;&quot;, mode: &quot;online&quot;, room: &quot;&quot; },
++    defaultValues: {
++      contact: &quot;&quot;,
++      mode: &quot;online&quot;,
++      room: &quot;&quot;,
++      people: [{ name: &quot;&quot;, email: &quot;&quot; }],
++    },
+   });
+   const submit = form.handleSubmit((data) =&gt; console.log(&quot;Entwurf&quot;, data));</code></pre>
+</details><footer><a href="#s05">← Zurück</a><a href="#s07">Weiter →</a></footer></section><section id="s07"><h1 id="07--preisvorschau-ohne-zweiten-state">07 · Preisvorschau ohne
+zweiten State</h1>
+<p><strong>Teamakademie · Modul 1 · Custom Hooks und React Hook Form ·
+60 Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S07/</code> ·
+<code>App.tsx</code>, <code>Fields.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst den Gesamtpreis aus einem
+beobachteten Formularwert und einem Kurspreis berechnen.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 06 · Warum ist eine generierte Zeilen-ID keine
+fachliche Teilnehmer-ID?</p>
+<p><strong>Erwarteter Anschluss</strong> · Sie dient der Identität im
+Formular und hat keine garantierte Bedeutung in der API.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Welche Daten bestimmen den Gesamtpreis und wann kann eine
+gespeicherte Summe veralten?</strong></p>
+<p>Der Einzelpreis stammt aus dem Kurs. Die Anzahl stammt aus dem
+Entwurf. Die Summe ist das Produkt beider Eingaben. Eine zusätzliche
+State-Variable müsste bei append, remove, reset und Preisänderungen
+nachgeführt werden. Ein direkt berechneter Wert bleibt bei jedem Render
+konsistent.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const amount = people.length * price</code></pre>
+<p>Wann ist diese Berechnung falsch, obwohl die Formel stimmt?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Wenn eine Eingabe aus einem
+veralteten Snapshot gelesen wird oder der Preis nicht zum gewählten Kurs
+gehört.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Schreibe die Formel auf. Ändere zuerst die Zahl der Personen und
+anschließend nur den Namen. Zeige, dass ein Abonnement des ganzen Arrays
+auch auf Namensänderungen reagieren kann. Unterscheide korrekte
+Berechnung und Optimierung.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wer fields als
+vollständigen Live-Entwurf liest, verwechselt Struktur mit aktuellen
+Werten. Für eine reine Längenanzeige wäre die Länge der Feldliste
+ebenfalls nutzbar.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Baue Estimate mit price als Prop und useWatch für people.</li>
+<li>Zeige die Zahl der Plätze und den Preis in output.</li>
+<li>Verwende keinen Effekt und keinen zusätzlichen State.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Verwende
+Intl.NumberFormat für einen deutschen Eurobetrag.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Eine Person kostet 240 €, drei Personen 720 €. Nach Entfernen einer
+Zeile stehen 480 € in der Vorschau. Umbenennen verändert die Summe
+nicht.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum wird der Preis später nicht als verbindlicher Betrag
+gesendet?</p>
+<p><strong>Musterantwort</strong> · Die API kennt den gültigen Tarif und
+berechnet die bestätigte Summe selbst.</p>
+<p>Nächste Stunde · Entwurf verwerfen und Ausgangswerte verstehen. Wie
+erkennt das Formular, dass alle Änderungen zurückgenommen wurden?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://react.dev/learn/reusing-logic-with-custom-hooks">Custom
+Hooks</a> · <a
+href="https://react-hook-form.com/docs/useform">useForm</a> · <a
+href="https://react-hook-form.com/docs/usewatch">Formular-API</a></p>
+<details><summary>Codevergleich · src/Z07/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -2,5 +2,5 @@
+ import { useBooking } from &quot;./useBooking&quot;;
+ import { FormProvider } from &quot;react-hook-form&quot;;
+-import { Contact, Delivery, People } from &quot;./Fields&quot;;
++import { Contact, Delivery, People, Estimate } from &quot;./Fields&quot;;
+ export function Booking({ course }: { course: Course }) {
+   const { form, submit } = useBooking();
+@@ -16,4 +16,5 @@
+           &lt;Delivery /&gt;
+           &lt;People /&gt;
++          &lt;Estimate price={course.price} /&gt;
+           &lt;button&gt;Prüfen&lt;/button&gt;
+         &lt;/form&gt;</code></pre>
+<h3 id="fieldstsx">Fields.tsx</h3>
+<pre class="diff"><code>--- Start/Fields.tsx
++++ Ziel/Fields.tsx
+@@ -113,2 +113,11 @@
+   );
+ }
++export function Estimate({ price }: { price: number }) {
++  const { control } = useFormContext&lt;Draft&gt;();
++  const people = useWatch({ control, name: &quot;people&quot; });
++  return (
++    &lt;output&gt;
++      {people.length} Plätze · {people.length * price} €
++    &lt;/output&gt;
++  );
++}</code></pre>
+</details><footer><a href="#s06">← Zurück</a><a href="#s08">Weiter →</a></footer></section><section id="s08"><h1 id="08--entwurf-verwerfen-und-ausgangswerte-verstehen">08 · Entwurf
+verwerfen und Ausgangswerte verstehen</h1>
+<p><strong>Teamakademie · Modul 1 · Custom Hooks und React Hook Form ·
+60 Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S08/</code> ·
+<code>App.tsx</code>, <code>Fields.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst einen kompletten Gruppenentwurf
+verwerfen und den wiederhergestellten Zustand prüfen.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 07 · Warum wird der Preis später nicht als
+verbindlicher Betrag gesendet?</p>
+<p><strong>Erwarteter Anschluss</strong> · Die API kennt den gültigen
+Tarif und berechnet die bestätigte Summe selbst.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wie erkennt das Formular, dass alle Änderungen zurückgenommen
+wurden?</strong></p>
+<p>isDirty beschreibt die Abweichung von den Ausgangswerten. Ein bereits
+besuchtes Feld kann unverändert sein. reset stellt die Formularwerte und
+standardmäßig die zugehörigen Zustände wieder her. Ein Reset mit neuen
+Werten kann die Vergleichsbasis verschieben.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const { isDirty } = form.formState</code></pre>
+<p>Wann kann ein besuchtes Feld unverändert sein?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Beim Fokuswechsel ohne
+Eingabe oder nach manueller Rückkehr zum Ausgangswert.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Ändere den Kontakt und entferne den Text wieder. Füge eine Person
+hinzu, wechsle auf Vor Ort und löse einen Fehler aus. Lass die Gruppe
+vor dem Reset die erwartete Zeilenzahl und das Format aufschreiben.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Ein gewöhnlicher
+HTML-Reset kann die Bibliothekszustände und eigene Komponenten
+auseinanderlaufen lassen. Verfolge hier die Formularmethode bis zum
+Picker.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Zeige isDirty in DraftActions.</li>
+<li>Ergänze einen Button Verwerfen, der reset ohne Argumente
+aufruft.</li>
+<li>Prüfe die Auswirkungen auf Vorschau, bedingte Felder und
+Meldungen.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Setze einen kompletten
+Beispieldatensatz mit reset als neue Basis und vergleiche ihn mit dem
+ursprünglichen Entwurf.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Nach Verwerfen bleibt eine leere Zeile, Online ist ausgewählt, der
+Preis beträgt 240 € und der Entwurf gilt als unverändert. Es erfolgt
+kein Submit.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum sagt isDirty nichts über einen erfolgreichen Serveraufruf
+aus?</p>
+<p><strong>Musterantwort</strong> · Der Vergleich bezieht sich auf
+Formularwerte. Ein Netzwerkstatus wird separat verwaltet.</p>
+<p>Nächste Stunde · Ein Schema für den gesamten Entwurf. Wie überprüfen
+wir alle Personen unabhängig davon, welche Felder gerade sichtbar
+sind?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://react.dev/learn/reusing-logic-with-custom-hooks">Custom
+Hooks</a> · <a
+href="https://react-hook-form.com/docs/useform">useForm</a> · <a
+href="https://react-hook-form.com/docs/useform/reset">Formular-API</a></p>
+<details><summary>Codevergleich · src/Z08/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -2,5 +2,5 @@
+ import { useBooking } from &quot;./useBooking&quot;;
+ import { FormProvider } from &quot;react-hook-form&quot;;
+-import { Contact, Delivery, People, Estimate } from &quot;./Fields&quot;;
++import { Contact, Delivery, People, Estimate, DraftActions } from &quot;./Fields&quot;;
+ export function Booking({ course }: { course: Course }) {
+   const { form, submit } = useBooking();
+@@ -17,4 +17,5 @@
+           &lt;People /&gt;
+           &lt;Estimate price={course.price} /&gt;
++          &lt;DraftActions /&gt;
+           &lt;button&gt;Prüfen&lt;/button&gt;
+         &lt;/form&gt;</code></pre>
+<h3 id="fieldstsx">Fields.tsx</h3>
+<pre class="diff"><code>--- Start/Fields.tsx
++++ Ziel/Fields.tsx
+@@ -122,2 +122,16 @@
+   );
+ }
++export function DraftActions() {
++  const {
++    reset,
++    formState: { isDirty },
++  } = useFormContext&lt;Draft&gt;();
++  return (
++    &lt;div&gt;
++      &lt;small&gt;{isDirty ? &quot;Geändert&quot; : &quot;Unverändert&quot;}&lt;/small&gt;{&quot; &quot;}
++      &lt;button type=&quot;button&quot; onClick={() =&gt; reset()}&gt;
++        Verwerfen
++      &lt;/button&gt;
++    &lt;/div&gt;
++  );
++}</code></pre>
+</details><footer><a href="#s07">← Zurück</a><a href="#s09">Weiter →</a></footer></section><section id="s09"><h1 id="09--ein-schema-für-den-gesamten-entwurf">09 · Ein Schema für den
+gesamten Entwurf</h1>
+<p><strong>Teamakademie · Modul 2 · Zod und fachliche Prüfungen · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S09/</code> ·
+<code>model.ts</code> neu, <code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst eine verschachtelte Anmeldung
+zur Laufzeit prüfen und einen Fehlerpfad bis zur betroffenen Person
+verfolgen.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 08 · Warum sagt isDirty nichts über einen erfolgreichen
+Serveraufruf aus?</p>
+<p><strong>Erwarteter Anschluss</strong> · Der Vergleich bezieht sich
+auf Formularwerte. Ein Netzwerkstatus wird separat verwaltet.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wie überprüfen wir alle Personen unabhängig davon, welche
+Felder gerade sichtbar sind?</strong></p>
+<p>Ein Objektschema prüft einzelne Eigenschaften. Ein Array-Schema
+wendet das Personenschema auf jede Zeile an. safeParse liefert ein
+Ergebnis mit success. Nur der Erfolgszweig enthält die bereinigten
+Daten. z.input leitet die erwartete Eingabe aus der Definition ab.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const result = schema.safeParse(candidate)</code></pre>
+<p>Welcher Zugriff ist nur bei result.success erlaubt?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · result.data enthält nur bei
+Erfolg den geparsten Wert. Sonst wird result.error ausgewertet.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Verwende einen gültigen Kontakt und lasse den zweiten Namen leer.
+Klappe in der Konsole error.issues auf und lies den Pfad von außen nach
+innen. Ergänze den Namen und untersuche data.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wenn der Breakpoint
+nicht erreicht wird, blockiert eventuell die alte Prüfung des Kontakts.
+Nutze für diesen Versuch eine gültige Kontaktadresse.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Erstelle model.ts mit wiederverwendbarer E-Mail-Regel,
+Personenschema und Buchungsschema.</li>
+<li>Erlaube eine bis vier Personen.</li>
+<li>Leite Draft ab und protokolliere safeParse im bisherigen
+Submit.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Prüfe direkt im Editor
+über ein Testobjekt den Unterschied zwischen einer leeren Liste und
+einer Liste mit einer leeren Zeile.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Bei gültigem Kontakt und leerem zweiten Namen enthält der Pfad
+people, 1, name. Ein gültiger Name mit Randabständen wird bereinigt.
+Noch erscheint keine Zod-Meldung an der Zeile.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Weshalb ist die sichtbare Formularoberfläche noch unverändert?</p>
+<p><strong>Musterantwort</strong> · Der Callback liest das Prüfergebnis
+nur aus und trägt keine Fehler in React Hook Form ein.</p>
+<p>Nächste Stunde · zodResolver und verschachtelte Fehler. Wer ordnet
+die Meldung aus people.1.name dem richtigen Feld zu?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://zod.dev/basics">Zod</a> · <a
+href="https://zod.dev/api">Zod API</a> · <a
+href="https://github.com/react-hook-form/resolvers">Resolver</a></p>
+<details><summary>Codevergleich · src/Z09/</summary><h3 id="modelts">model.ts</h3>
+<pre class="diff"><code>--- Start/model.ts
++++ Ziel/model.ts
+@@ -0,0 +1,13 @@
++import { z } from &quot;zod&quot;;
++const email = z.string().trim().pipe(z.email(&quot;E-Mail prüfen&quot;));
++const person = z.object({
++  name: z.string().trim().min(2, &quot;Mindestens zwei Zeichen&quot;),
++  email,
++});
++export const schema = z.object({
++  contact: email,
++  mode: z.enum([&quot;online&quot;, &quot;onsite&quot;]),
++  room: z.string().trim(),
++  people: z.array(person).min(1).max(4),
++});
++export type Draft = z.input&lt;typeof schema&gt;;</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -1,9 +1,5 @@
+ import { useForm } from &quot;react-hook-form&quot;;
+-export type Draft = {
+-  contact: string;
+-  mode: &quot;online&quot; | &quot;onsite&quot;;
+-  room: string;
+-  people: { name: string; email: string }[];
+-};
++import { schema, type Draft } from &quot;./model&quot;;
++export type { Draft };
+ export function useBooking() {
+   const form = useForm&lt;Draft&gt;({
+@@ -16,5 +12,7 @@
+     },
+   });
+-  const submit = form.handleSubmit((data) =&gt; console.log(&quot;Entwurf&quot;, data));
++  const submit = form.handleSubmit((data) =&gt;
++    console.log(schema.safeParse(data)),
++  );
+   return { form, submit };
+ }</code></pre>
+</details><footer><a href="#s08">← Zurück</a><a href="#s10">Weiter →</a></footer></section><section id="s10"><h1 id="10--zodresolver-und-verschachtelte-fehler">10 · zodResolver und
+verschachtelte Fehler</h1>
+<p><strong>Teamakademie · Modul 2 · Zod und fachliche Prüfungen · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S10/</code> ·
+<code>Fields.tsx</code>, <code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst eine Zod-Meldung an der
+richtigen Tabellenzeile darstellen und den ungültigen Submit
+nachweisen.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 09 · Weshalb ist die sichtbare Formularoberfläche noch
+unverändert?</p>
+<p><strong>Erwarteter Anschluss</strong> · Der Callback liest das
+Prüfergebnis nur aus und trägt keine Fehler in React Hook Form ein.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wer ordnet die Meldung aus people.1.name dem richtigen Feld
+zu?</strong></p>
+<p>Der Resolver erhält die aktuellen Werte und übersetzt die Zod-Issues
+in die Fehlerstruktur von React Hook Form. handleSubmit ruft bei Erfolg
+den Callback mit den geparsten Werten auf. Beim Fehlschlag geht die
+Meldung an das passende Feld. Die erste Person hat Index null.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>errors.people?.[index]?.email?.message</code></pre>
+<p>Welche Elemente dieses Pfads dürfen fehlen?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Die Fehlerliste, der
+Eintrag und der einzelne E-Mail-Fehler können jeweils fehlen.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Lasse die zweite Person ungültig. Vergleiche den Zod-Pfad aus dem
+vorherigen Versuch mit errors.people?.[1]?.name. Setze einen Breakpoint
+in den gültigen Callback und sende erneut ab.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Die optionale
+Verkettung schützt vor noch nicht vorhandenen Fehlerzweigen. Ein Index
+außerhalb des jeweiligen map-Aufrufs zeigt oft auf die falsche
+Zeile.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Aktiviere zodResolver mit schema.</li>
+<li>Entferne die alte Kontaktregel und safeParse im Submit.</li>
+<li>Zeige Fehler für Name und E-Mail direkt an der jeweiligen
+Zeile.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Ergänze einen zweiten
+handleSubmit-Callback und protokolliere die Fehlerstruktur beim
+ungültigen Submit.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Eine ungültige zweite Adresse markiert nur das zugehörige Feld. Der
+gültige Callback bleibt aus. Nach Korrektur erscheint das bereinigte
+Objekt in der Konsole.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Wo wird der Meldungstext gepflegt?</p>
+<p><strong>Musterantwort</strong> · Die fachliche Regel im Schema
+liefert den Text. Die Oberfläche bestimmt seine Platzierung.</p>
+<p>Nächste Stunde · Eine bedingte Pflichtangabe mit refine. Warum kann
+room kein allgemeines Pflichtfeld sein?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://zod.dev/basics">Zod</a> · <a
+href="https://zod.dev/api">Zod API</a> · <a
+href="https://github.com/react-hook-form/resolvers">Resolver</a></p>
+<details><summary>Codevergleich · src/Z10/</summary><h3 id="fieldstsx">Fields.tsx</h3>
+<pre class="diff"><code>--- Start/Fields.tsx
++++ Ziel/Fields.tsx
+@@ -18,7 +18,5 @@
+           aria-invalid={!!errors.contact}
+           aria-describedby=&quot;contact-error&quot;
+-          {...register(&quot;contact&quot;, {
+-            validate: (v) =&gt; v.includes(&quot;@&quot;) || &quot;Kontakt prüfen&quot;,
+-          })}
++          {...register(&quot;contact&quot;)}
+         /&gt;
+       &lt;/label&gt;
+@@ -79,5 +77,9 @@
+ }
+ export function People() {
+-  const { control, register } = useFormContext&lt;Draft&gt;();
++  const {
++    control,
++    register,
++    formState: { errors },
++  } = useFormContext&lt;Draft&gt;();
+   const { fields, append, remove } = useFieldArray({ control, name: &quot;people&quot; });
+   return (
+@@ -89,8 +91,10 @@
+             Name {i + 1}
+             &lt;input {...register(`people.${i}.name`)} /&gt;
++            &lt;span role=&quot;alert&quot;&gt;{errors.people?.[i]?.name?.message}&lt;/span&gt;
+           &lt;/label&gt;
+           &lt;label&gt;
+             E-Mail {i + 1}
+             &lt;input {...register(`people.${i}.email`)} /&gt;
++            &lt;span role=&quot;alert&quot;&gt;{errors.people?.[i]?.email?.message}&lt;/span&gt;
+           &lt;/label&gt;
+           &lt;button</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -1,2 +1,3 @@
++import { zodResolver } from &quot;@hookform/resolvers/zod&quot;;
+ import { useForm } from &quot;react-hook-form&quot;;
+ import { schema, type Draft } from &quot;./model&quot;;
+@@ -4,4 +5,5 @@
+ export function useBooking() {
+   const form = useForm&lt;Draft&gt;({
++    resolver: zodResolver(schema),
+     mode: &quot;onBlur&quot;,
+     defaultValues: {
+@@ -12,7 +14,5 @@
+     },
+   });
+-  const submit = form.handleSubmit((data) =&gt;
+-    console.log(schema.safeParse(data)),
+-  );
++  const submit = form.handleSubmit((data) =&gt; console.log(data));
+   return { form, submit };
+ }</code></pre>
+</details><footer><a href="#s09">← Zurück</a><a href="#s11">Weiter →</a></footer></section><section id="s11"><h1 id="11--eine-bedingte-pflichtangabe-mit-refine">11 · Eine bedingte
+Pflichtangabe mit refine</h1>
+<p><strong>Teamakademie · Modul 2 · Zod und fachliche Prüfungen · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S11/</code> ·
+<code>Fields.tsx</code>, <code>model.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst eine Pflichtangabe in
+Abhängigkeit von einem zweiten Feld formulieren.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 10 · Wo wird der Meldungstext gepflegt?</p>
+<p><strong>Erwarteter Anschluss</strong> · Die fachliche Regel im Schema
+liefert den Text. Die Oberfläche bestimmt seine Platzierung.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Warum kann room kein allgemeines Pflichtfeld
+sein?</strong></p>
+<p>Ob Raum benötigt wird, hängt vom Format ab. Eine Objektregel sieht
+beide Eigenschaften. Der Pfad room bestimmt, an welcher Stelle die
+Verletzung gemeldet wird. trim läuft vor dem Vergleich. Ein bei Online
+ausgeblendeter Raum darf im Entwurf bestehen bleiben.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const valid = mode === &quot;online&quot; || room.trim().length &gt; 0</code></pre>
+<p>In welchem der vier Fälle ist die Aussage falsch?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Nur bei Vor Ort und einem
+nach trim leeren Raum.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Erstelle eine kleine Wahrheitstabelle aus Online oder Vor Ort und
+leerem oder gefülltem Raum. Teste danach nur Leerzeichen. Unterscheide
+die Entscheidung des Schemas vom Zeitpunkt der erneuten
+Formularprüfung.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Ein Fehler ohne
+konkreten path erscheint nicht automatisch am Raumfeld. Lies im
+Fehlerobjekt nach, an welchem Schlüssel er liegt.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Implementiere refine auf dem Objekt.</li>
+<li>Erlaube Online ohne Raum.</li>
+<li>Verlange für Vor Ort einen bereinigten Raum und gib die Meldung
+unter dem sichtbaren Feld aus.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Erprobe trigger für
+room beim Formatwechsel und bespreche, ob sofortige Hinweise erwünscht
+sind.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Online ohne Raum besteht. Vor Ort mit Leerzeichen scheitert. B12
+besteht. Wechsel anschließend zu Online und sende erneut ab.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum kann ein Hinweis nach dem Wechsel vorübergehend veraltet
+sein?</p>
+<p><strong>Musterantwort</strong> · Die Bedingung hängt von einem
+weiteren Feld ab. Eine vollständige Prüfung erfolgt spätestens beim
+Submit.</p>
+<p>Nächste Stunde · Doppelte Personen mit superRefine erkennen. Wie
+zeigen wir zwei verschiedene Dubletten in drei Zeilen gleichzeitig
+an?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://zod.dev/basics">Zod</a> · <a
+href="https://zod.dev/api">Zod API</a> · <a
+href="https://github.com/react-hook-form/resolvers">Resolver</a></p>
+<details><summary>Codevergleich · src/Z11/</summary><h3 id="fieldstsx">Fields.tsx</h3>
+<pre class="diff"><code>--- Start/Fields.tsx
++++ Ziel/Fields.tsx
+@@ -28,5 +28,9 @@
+ }
+ export function Delivery() {
+-  const { control, register } = useFormContext&lt;Draft&gt;();
++  const {
++    control,
++    register,
++    formState: { errors },
++  } = useFormContext&lt;Draft&gt;();
+   const mode = useWatch({ control, name: &quot;mode&quot; });
+   return (
+@@ -48,4 +52,5 @@
+           Raum
+           &lt;input {...register(&quot;room&quot;)} /&gt;
++          &lt;span role=&quot;alert&quot;&gt;{errors.room?.message}&lt;/span&gt;
+         &lt;/label&gt;
+       )}</code></pre>
+<h3 id="modelts">model.ts</h3>
+<pre class="diff"><code>--- Start/model.ts
++++ Ziel/model.ts
+@@ -5,9 +5,14 @@
+   email,
+ });
+-export const schema = z.object({
+-  contact: email,
+-  mode: z.enum([&quot;online&quot;, &quot;onsite&quot;]),
+-  room: z.string().trim(),
+-  people: z.array(person).min(1).max(4),
+-});
++export const schema = z
++  .object({
++    contact: email,
++    mode: z.enum([&quot;online&quot;, &quot;onsite&quot;]),
++    room: z.string().trim(),
++    people: z.array(person).min(1).max(4),
++  })
++  .refine((v) =&gt; v.mode === &quot;online&quot; || !!v.room, {
++    path: [&quot;room&quot;],
++    message: &quot;Raum erforderlich&quot;,
++  });
+ export type Draft = z.input&lt;typeof schema&gt;;</code></pre>
+</details><footer><a href="#s10">← Zurück</a><a href="#s12">Weiter →</a></footer></section><section id="s12"><h1 id="12--doppelte-personen-mit-superrefine-erkennen">12 · Doppelte
+Personen mit superRefine erkennen</h1>
+<p><strong>Teamakademie · Modul 2 · Zod und fachliche Prüfungen · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S12/</code> ·
+<code>model.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst mehrere Dubletten in einem
+Prüfdurchlauf finden und den passenden Eingaben zuordnen.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 11 · Warum kann ein Hinweis nach dem Wechsel
+vorübergehend veraltet sein?</p>
+<p><strong>Erwarteter Anschluss</strong> · Die Bedingung hängt von einem
+weiteren Feld ab. Eine vollständige Prüfung erfolgt spätestens beim
+Submit.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wie zeigen wir zwei verschiedene Dubletten in drei Zeilen
+gleichzeitig an?</strong></p>
+<p>Die Fachregel vergleicht Teilnehmeradressen unabhängig von der
+Großschreibung. Ein Set merkt sich bereits beobachtete Schlüssel. Bei
+jeder Wiederholung erzeugt addIssue eine Meldung mit dem aktuellen
+Index. Der Kontakt ist ausdrücklich von dieser Liste getrennt.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const path = [&quot;people&quot;, index, &quot;email&quot;]</code></pre>
+<p>Warum ist index hier eine Zahl?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Der Pfad adressiert das
+Element eines Arrays und anschließend dessen Eigenschaft.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Schreibe a, A und a als lokale Teile derselben Domain auf. Gehe die
+Liste einmal der Reihe nach durch. Notiere den Set-Inhalt nach jeder
+Zeile und zeichne die beiden Fehlerpfade ein.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Ein Set außerhalb der
+Prüfung behält Werte aus früheren Versuchen. Teste zweimal denselben
+gültigen Entwurf. Nach dem Ändern einer anderen Zeile erneut
+absenden.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Ergänze superRefine.</li>
+<li>Nutze einen frischen Set pro Prüfung und die bereinigte Adresse in
+Kleinbuchstaben als Vergleichsschlüssel.</li>
+<li>Melde jede Wiederholung an ihrer E-Mail-Zeile.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Formuliere eine
+alternative Regel, die alle beteiligten Zeilen einschließlich der ersten
+markiert.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p><a href="mailto:Ada@example.org">Ada@example.org</a>, <a
+href="mailto:ada@example.org">ada@example.org</a> und <a
+href="mailto:ADA@example.org">ADA@example.org</a> melden beim Submit
+Fehler in Zeile zwei und drei. Nach unterschiedlichen Adressen besteht
+der Entwurf.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum zeigen wir den Fehler an der späteren Zeile?</p>
+<p><strong>Musterantwort</strong> · Das ist die gewählte Korrekturregel.
+Das erste Vorkommen gilt als Referenz.</p>
+<p>Nächste Stunde · Eingabe und Ergebnis der Transformation. Weshalb
+zeigt der Editor für das Erinnerungsfeld einen String, obwohl der
+Auftrag eine Zahl benötigt?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://zod.dev/basics">Zod</a> · <a
+href="https://zod.dev/api">Zod API</a> · <a
+href="https://github.com/react-hook-form/resolvers">Resolver</a></p>
+<details><summary>Codevergleich · src/Z12/</summary><h3 id="modelts">model.ts</h3>
+<pre class="diff"><code>--- Start/model.ts
++++ Ziel/model.ts
+@@ -15,4 +15,17 @@
+     path: [&quot;room&quot;],
+     message: &quot;Raum erforderlich&quot;,
++  })
++  .superRefine((v, ctx) =&gt; {
++    const seen = new Set&lt;string&gt;();
++    v.people.forEach((person, i) =&gt; {
++      const key = person.email.toLowerCase();
++      if (seen.has(key))
++        ctx.addIssue({
++          code: &quot;custom&quot;,
++          path: [&quot;people&quot;, i, &quot;email&quot;],
++          message: &quot;Doppelte E-Mail&quot;,
++        });
++      seen.add(key);
++    });
+   });
+ export type Draft = z.input&lt;typeof schema&gt;;</code></pre>
+</details><footer><a href="#s11">← Zurück</a><a href="#s13">Weiter →</a></footer></section><section id="s13"><h1 id="13--eingabe-und-ergebnis-der-transformation">13 · Eingabe und
+Ergebnis der Transformation</h1>
+<p><strong>Teamakademie · Modul 2 · Zod und fachliche Prüfungen · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S13/</code> ·
+<code>Fields.tsx</code>, <code>model.ts</code>,
+<code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst am Breakpoint erklären, warum
+days im Feld Text und im erfolgreichen Submit eine Zahl ist.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 12 · Warum zeigen wir den Fehler an der späteren
+Zeile?</p>
+<p><strong>Erwarteter Anschluss</strong> · Das ist die gewählte
+Korrekturregel. Das erste Vorkommen gilt als Referenz.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Weshalb zeigt der Editor für das Erinnerungsfeld einen
+String, obwohl der Auftrag eine Zahl benötigt?</strong></p>
+<p>Das native Eingabefeld liefert Text. Die Regex beschränkt die
+erlaubte Schreibweise auf eine Ziffer von 1 bis 7. Erst danach wird
+Number angewendet. z.input beschreibt den Entwurf, z.output den gültigen
+Wert. Das dritte Generic von useForm benennt das transformierte
+Ergebnis.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>type Draft = z.input&lt;typeof schema&gt;
+type Valid = z.output&lt;typeof schema&gt;</code></pre>
+<p>Warum können zwei Typen aus demselben Schema verschieden sein?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Das Schema kann zwischen
+Eingabe und Ausgabe transformieren. Im Projekt ändert days seinen
+Typ.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Vergleiche Number für leeren Text und für 2.5. Setze im Submit einen
+Breakpoint. Lies getValues für days und danach den Typ von data.days.
+Lass erklären, weshalb beide Werte gleichzeitig richtig sind.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wenn eine Zahl bereits
+am Schemaeingang ankommt, prüfe valueAsNumber oder eine frühere
+Umwandlung. Es soll genau eine Stelle für die Umwandlung geben.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Ergänze days mit dem Starttext 1.</li>
+<li>Prüfe die Schreibweise und transformiere zu number.</li>
+<li>Verwende Draft, unknown und Valid bei useForm und in den typisierten
+Kontextzugriffen.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Erweitere den
+zulässigen Bereich bis 14 und trenne Schreibweise und numerische
+Grenzen.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Leer, 0, 08 und 2.5 scheitern. Die Eingabe 3 ergibt im Submit eine
+Zahl. Verwerfen stellt den Text 1 her.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Was repräsentiert unknown in der Mitte?</p>
+<p><strong>Musterantwort</strong> · Hier definieren wir keinen eigenen
+Resolver-Kontext. Der dritte Typ beschreibt das Submit-Ergebnis.</p>
+<p>Nächste Stunde · Den Buchungsauftrag explizit aufbauen. Warum könnte
+ein Onlineauftrag einen alten Raum enthalten?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://zod.dev/basics">Zod</a> · <a
+href="https://zod.dev/api">Zod API</a> · <a
+href="https://github.com/react-hook-form/resolvers">Resolver</a></p>
+<details><summary>Codevergleich · src/Z13/</summary><h3 id="fieldstsx">Fields.tsx</h3>
+<pre class="diff"><code>--- Start/Fields.tsx
++++ Ziel/Fields.tsx
+@@ -5,10 +5,10 @@
+   useFieldArray,
+ } from &quot;react-hook-form&quot;;
+-import type { Draft } from &quot;./useBooking&quot;;
++import type { Draft, Valid } from &quot;./model&quot;;
+ export function Contact() {
+   const {
+     register,
+     formState: { errors },
+-  } = useFormContext&lt;Draft&gt;();
++  } = useFormContext&lt;Draft, unknown, Valid&gt;();
+   return (
+     &lt;&gt;
+@@ -24,4 +24,9 @@
+         {errors.contact?.message}
+       &lt;/p&gt;
++      &lt;label&gt;
++        Erinnerung in Tagen
++        &lt;input {...register(&quot;days&quot;)} /&gt;
++        &lt;span role=&quot;alert&quot;&gt;{errors.days?.message}&lt;/span&gt;
++      &lt;/label&gt;
+     &lt;/&gt;
+   );
+@@ -32,5 +37,5 @@
+     register,
+     formState: { errors },
+-  } = useFormContext&lt;Draft&gt;();
++  } = useFormContext&lt;Draft, unknown, Valid&gt;();
+   const mode = useWatch({ control, name: &quot;mode&quot; });
+   return (
+@@ -86,5 +91,5 @@
+     register,
+     formState: { errors },
+-  } = useFormContext&lt;Draft&gt;();
++  } = useFormContext&lt;Draft, unknown, Valid&gt;();
+   const { fields, append, remove } = useFieldArray({ control, name: &quot;people&quot; });
+   return (
+@@ -123,5 +128,5 @@
+ }
+ export function Estimate({ price }: { price: number }) {
+-  const { control } = useFormContext&lt;Draft&gt;();
++  const { control } = useFormContext&lt;Draft, unknown, Valid&gt;();
+   const people = useWatch({ control, name: &quot;people&quot; });
+   return (
+@@ -135,5 +140,5 @@
+     reset,
+     formState: { isDirty },
+-  } = useFormContext&lt;Draft&gt;();
++  } = useFormContext&lt;Draft, unknown, Valid&gt;();
+   return (
+     &lt;div&gt;</code></pre>
+<h3 id="modelts">model.ts</h3>
+<pre class="diff"><code>--- Start/model.ts
++++ Ziel/model.ts
+@@ -7,4 +7,8 @@
+ export const schema = z
+   .object({
++    days: z
++      .string()
++      .regex(/^[1-7]$/, &quot;1 bis 7 Tage&quot;)
++      .transform(Number),
+     contact: email,
+     mode: z.enum([&quot;online&quot;, &quot;onsite&quot;]),
+@@ -30,2 +34,3 @@
+   });
+ export type Draft = z.input&lt;typeof schema&gt;;
++export type Valid = z.output&lt;typeof schema&gt;;</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -1,11 +1,12 @@
+ import { zodResolver } from &quot;@hookform/resolvers/zod&quot;;
+ import { useForm } from &quot;react-hook-form&quot;;
+-import { schema, type Draft } from &quot;./model&quot;;
++import { schema, type Draft, type Valid } from &quot;./model&quot;;
+ export type { Draft };
+ export function useBooking() {
+-  const form = useForm&lt;Draft&gt;({
++  const form = useForm&lt;Draft, unknown, Valid&gt;({
+     resolver: zodResolver(schema),
+     mode: &quot;onBlur&quot;,
+     defaultValues: {
++      days: &quot;1&quot;,
+       contact: &quot;&quot;,
+       mode: &quot;online&quot;,</code></pre>
+</details><footer><a href="#s12">← Zurück</a><a href="#s14">Weiter →</a></footer></section><section id="s14"><h1 id="14--den-buchungsauftrag-explizit-aufbauen">14 · Den
+Buchungsauftrag explizit aufbauen</h1>
+<p><strong>Teamakademie · Modul 2 · Zod und fachliche Prüfungen · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S14/</code> ·
+<code>App.tsx</code>, <code>model.ts</code>,
+<code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst eine reine Funktion schreiben,
+die aus einem Entwurf einen fachlich passenden API-Auftrag bildet.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 13 · Was repräsentiert unknown in der Mitte?</p>
+<p><strong>Erwarteter Anschluss</strong> · Hier definieren wir keinen
+eigenen Resolver-Kontext. Der dritte Typ beschreibt das
+Submit-Ergebnis.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Warum könnte ein Onlineauftrag einen alten Raum
+enthalten?</strong></p>
+<p>Der Entwurf ist für komfortables Bearbeiten optimiert. Der Auftrag
+beschreibt eine fachliche Aktion. Eine reine Funktion übernimmt nur
+ausdrücklich zugelassene Eigenschaften, ergänzt die Kurs-ID und entfernt
+room für Online. Die API bestimmt den Preis anhand des Kurses.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const location = v.mode === &quot;onsite&quot; ? { room: v.room } : {}</code></pre>
+<p>Weshalb verwenden wir im zweiten Fall ein leeres Objekt?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Beim Einfügen in den
+Auftrag wird dadurch kein Schlüssel für den Raum angelegt.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Trage B12 ein und wechsle auf Online. Vergleiche am Breakpoint den
+Entwurf mit dem Ergebnis von toRequest. Untersuche mit dem in-Operator,
+ob room wirklich fehlt.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Ein pauschaler Spread
+des Entwurfs transportiert auch zukünftige Hilfsfelder. Lasse die Gruppe
+ein fiktives internes Notizfeld ergänzen und seinen Weg verfolgen.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Schreibe toRequest für courseId und Valid.</li>
+<li>Übernimm Kontakt, Personen, Format und Tage.</li>
+<li>Ergänze room ausschließlich für onsite.</li>
+<li>Übergib die ID von Booking an den Hook.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Schreibe zwei kleine
+Tests für die Präsenz und Abwesenheit des Raum-Schlüssels.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Die Onlinevariante hat keinen Schlüssel room. Die Präsenzvariante
+enthält B12. In beiden Aufträgen ist days numerisch und es fehlt jede
+Preisinformation.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum ist room mit leerem Inhalt etwas anderes als ein fehlender
+Schlüssel?</p>
+<p><strong>Musterantwort</strong> · Ein API-Vertrag kann zwischen nicht
+übermittelt und ausdrücklich geleert unterscheiden.</p>
+<p>Nächste Stunde · Kapazität als fachlicher Formularfehler. Darf ein
+Team mit vier Personen buchen, wenn das Schema vier erlaubt, der Kurs
+aber nur drei Plätze hat?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://zod.dev/basics">Zod</a> · <a
+href="https://zod.dev/api">Zod API</a> · <a
+href="https://github.com/react-hook-form/resolvers">Resolver</a></p>
+<details><summary>Codevergleich · src/Z14/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -4,5 +4,5 @@
+ import { Contact, Delivery, People, Estimate, DraftActions } from &quot;./Fields&quot;;
+ export function Booking({ course }: { course: Course }) {
+-  const { form, submit } = useBooking();
++  const { form, submit } = useBooking(course.id);
+   return (
+     &lt;section&gt;</code></pre>
+<h3 id="modelts">model.ts</h3>
+<pre class="diff"><code>--- Start/model.ts
++++ Ziel/model.ts
+@@ -35,2 +35,13 @@
+ export type Draft = z.input&lt;typeof schema&gt;;
+ export type Valid = z.output&lt;typeof schema&gt;;
++export function toRequest(courseId: string, v: Valid) {
++  return {
++    courseId,
++    contact: v.contact,
++    mode: v.mode,
++    days: v.days,
++    people: v.people,
++    ...(v.mode === &quot;onsite&quot; ? { room: v.room } : {}),
++  };
++}
++export type Payload = ReturnType&lt;typeof toRequest&gt;;</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -1,7 +1,7 @@
+ import { zodResolver } from &quot;@hookform/resolvers/zod&quot;;
+ import { useForm } from &quot;react-hook-form&quot;;
+-import { schema, type Draft, type Valid } from &quot;./model&quot;;
++import { schema, toRequest, type Draft, type Valid } from &quot;./model&quot;;
+ export type { Draft };
+-export function useBooking() {
++export function useBooking(courseId: string) {
+   const form = useForm&lt;Draft, unknown, Valid&gt;({
+     resolver: zodResolver(schema),
+@@ -15,5 +15,7 @@
+     },
+   });
+-  const submit = form.handleSubmit((data) =&gt; console.log(data));
++  const submit = form.handleSubmit((data) =&gt;
++    console.log(toRequest(courseId, data)),
++  );
+   return { form, submit };
+ }</code></pre>
+</details><footer><a href="#s13">← Zurück</a><a href="#s15">Weiter →</a></footer></section><section id="s15"><h1 id="15--kapazität-als-fachlicher-formularfehler">15 · Kapazität als
+fachlicher Formularfehler</h1>
+<p><strong>Teamakademie · Modul 2 · Zod und fachliche Prüfungen · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S15/</code> ·
+<code>App.tsx</code>, <code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst eine formweite Kapazitätsgrenze
+prüfen und den Versand eines zu großen Teams verhindern.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 14 · Warum ist room mit leerem Inhalt etwas anderes als
+ein fehlender Schlüssel?</p>
+<p><strong>Erwarteter Anschluss</strong> · Ein API-Vertrag kann zwischen
+nicht übermittelt und ausdrücklich geleert unterscheiden.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Darf ein Team mit vier Personen buchen, wenn das Schema vier
+erlaubt, der Kurs aber nur drei Plätze hat?</strong></p>
+<p>Das Schema begrenzt die allgemeine Gruppengröße. Die tatsächliche
+Kapazität hängt vom aktuellen Kurs ab. Nach erfolgreicher
+Strukturprüfung vergleicht der Hook die Anzahl mit free. Ein Fehler auf
+root.capacity betrifft die gesamte Anmeldung. Der Wert kann bis zur
+Buchung veralten.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>if (data.people.length &gt; free) return</code></pre>
+<p>Was fehlt, damit der Abbruch für die Person verständlich ist?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Vor dem Rücksprung braucht
+es einen Fehler mit einer sichtbaren, korrigierbaren Meldung.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Erstelle vier vollständig gültige Personen für React. Zeige, dass die
+Einzelregeln bestehen. Halte unmittelbar vor dem Auftrag an und
+vergleiche Gruppengröße und Restplätze.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wenn trotz Meldung ein
+Auftrag erscheint, fehlt der frühe Rücksprung nach setError. Der Aufruf
+selbst beendet die Funktion nicht.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Übergib free an useBooking.</li>
+<li>Setze bei zu wenigen freien Plätzen den Fehler root.capacity, brich
+den Submit ab und zeige den Hinweis vor den Aktionen.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Vergleiche den
+Grenzfall genau drei mit vier Personen. Erkläre, wieso der Operator
+größer und nicht größer gleich lautet.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Vier gültige Personen für React erzeugen eine Gruppenmeldung und
+keinen Auftrag. Nach Entfernen einer Person und erneutem Absenden wird
+der Auftrag ausgegeben.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum muss der Server die Kapazität ebenfalls prüfen?</p>
+<p><strong>Musterantwort</strong> · Zwischen Anzeige und Submit kann ein
+anderes Team denselben Platz buchen.</p>
+<p>Nächste Stunde · Die Antwort der API absichern. Wer überprüft, ob der
+Server freie Plätze versehentlich als Text sendet?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://zod.dev/basics">Zod</a> · <a
+href="https://zod.dev/api">Zod API</a> · <a
+href="https://github.com/react-hook-form/resolvers">Resolver</a></p>
+<details><summary>Codevergleich · src/Z15/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -4,5 +4,5 @@
+ import { Contact, Delivery, People, Estimate, DraftActions } from &quot;./Fields&quot;;
+ export function Booking({ course }: { course: Course }) {
+-  const { form, submit } = useBooking(course.id);
++  const { form, submit } = useBooking(course.id, course.free);
+   return (
+     &lt;section&gt;
+@@ -17,4 +17,5 @@
+           &lt;People /&gt;
+           &lt;Estimate price={course.price} /&gt;
++          &lt;p role=&quot;alert&quot;&gt;{form.formState.errors.root?.capacity?.message}&lt;/p&gt;
+           &lt;DraftActions /&gt;
+           &lt;button&gt;Prüfen&lt;/button&gt;</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -3,5 +3,5 @@
+ import { schema, toRequest, type Draft, type Valid } from &quot;./model&quot;;
+ export type { Draft };
+-export function useBooking(courseId: string) {
++export function useBooking(courseId: string, free: number) {
+   const form = useForm&lt;Draft, unknown, Valid&gt;({
+     resolver: zodResolver(schema),
+@@ -15,7 +15,11 @@
+     },
+   });
+-  const submit = form.handleSubmit((data) =&gt;
+-    console.log(toRequest(courseId, data)),
+-  );
++  const submit = form.handleSubmit((data) =&gt; {
++    if (data.people.length &gt; free) {
++      form.setError(&quot;root.capacity&quot;, { message: &quot;Zu wenige Plätze&quot; });
++      return;
++    }
++    console.log(toRequest(courseId, data));
++  });
+   return { form, submit };
+ }</code></pre>
+</details><footer><a href="#s14">← Zurück</a><a href="#s16">Weiter →</a></footer></section><section id="s16"><h1 id="16--die-antwort-der-api-absichern">16 · Die Antwort der API
+absichern</h1>
+<p><strong>Teamakademie · Modul 2 · Zod und fachliche Prüfungen · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S16/</code> ·
+<code>App.tsx</code>, <code>model.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst einen ungültigen
+Serverdatensatz erkennen, bevor die Oberfläche ihn als Kurs
+verwendet.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 15 · Warum muss der Server die Kapazität ebenfalls
+prüfen?</p>
+<p><strong>Erwarteter Anschluss</strong> · Zwischen Anzeige und Submit
+kann ein anderes Team denselben Platz buchen.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wer überprüft, ob der Server freie Plätze versehentlich als
+Text sendet?</strong></p>
+<p>Ein TypeScript-Typ hat zur Laufzeit keine Prüfwirkung. Das Kursschema
+sichert ID, Titel, Preis und eine nicht negative ganzzahlige Kapazität.
+Ein Beleg enthält den aktualisierten Kurs und die zusammengefasste
+Bestellung. parse wirft bei ungültigen Daten eine Ausnahme. In der
+nächsten Stunde übernimmt Query diesen Fehlerpfad.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const checked = courseSchema.safeParse({ ...demo, free: &quot;3&quot; })</code></pre>
+<p>Warum schlägt diese Eingabe fehl, obwohl sie als Zahl lesbar ist?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Der vereinbarte Antworttyp
+ist eine Zahl. Die Prüfung führt keine stillschweigende Umwandlung
+durch.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Teste zunächst mit safeParse eine Kopie des Demokurses mit free als
+Text. Vergleiche das Ergebnis mit einer negativen Zahl. Zeige dann den
+gültigen Datensatz über parse. Verändere die Originaldaten nicht
+dauerhaft.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Eine Behauptung mit as
+Course kann die Prüfung im Editor umgehen. Führe die fehlerhafte Probe
+einmal ohne und einmal mit Schema aus.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Definiere courseSchema, orderSchema und receiptSchema passend zu
+server.mjs.</li>
+<li>Prüfe den Demokurs vor dem Rendern.</li>
+<li>Verwende für absichtlich ungültige Proben safeParse separat.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Leite die Antworttypen
+über z.output ab und vergleiche sie mit den vorhandenen Typen in
+api.ts.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Der Demokurs erscheint. Text, negative Werte und Bruchteile bei free
+scheitern. Ein Beleg ohne order ist ungültig. Der Wert null als Zahl 0
+bleibt ein zulässiger Bestand.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum lassen wir eine nullwertige Kapazität zu?</p>
+<p><strong>Musterantwort</strong> · Ein ausgebuchter Kurs hat weiterhin
+gültige Stammdaten und kann angezeigt werden.</p>
+<p>Nächste Stunde · Den Katalog über HTTP laden. Wie wird aus einer
+unbekannten JSON-Antwort eine Liste, der die Oberfläche vertrauen
+kann?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://zod.dev/basics">Zod</a> · <a
+href="https://zod.dev/api">Zod API</a> · <a
+href="https://github.com/react-hook-form/resolvers">Resolver</a></p>
+<details><summary>Codevergleich · src/Z16/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -1,2 +1,3 @@
++import { courseSchema } from &quot;./model&quot;;
+ import { demo, type Course } from &quot;../api&quot;;
+ import { useBooking } from &quot;./useBooking&quot;;
+@@ -26,4 +27,4 @@
+ }
+ export default function App() {
+-  return &lt;Booking course={demo} /&gt;;
++  return &lt;Booking course={courseSchema.parse(demo)} /&gt;;
+ }</code></pre>
+<h3 id="modelts">model.ts</h3>
+<pre class="diff"><code>--- Start/model.ts
++++ Ziel/model.ts
+@@ -46,2 +46,19 @@
+ }
+ export type Payload = ReturnType&lt;typeof toRequest&gt;;
++export const courseSchema = z.object({
++  id: z.string(),
++  title: z.string(),
++  price: z.number().nonnegative(),
++  free: z.number().int().nonnegative(),
++});
++export const orderSchema = z.object({
++  id: z.string(),
++  courseId: z.string(),
++  title: z.string(),
++  count: z.number().int().positive(),
++  total: z.number().nonnegative(),
++});
++export const receiptSchema = z.object({
++  course: courseSchema,
++  order: orderSchema,
++});</code></pre>
+</details><footer><a href="#s15">← Zurück</a><a href="#s17">Weiter →</a></footer></section><section id="s17"><h1 id="17--den-katalog-über-http-laden">17 · Den Katalog über HTTP
+laden</h1>
+<p><strong>Teamakademie · Modul 3 · TanStack Query und HTTP · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S17/</code> ·
+<code>App.tsx</code>, <code>queries.ts</code> neu</p>
+<p><strong>Lernziel</strong> · Du kannst den Katalog über HTTP laden und
+die Stelle zeigen, an der die Antwort geprüft wird.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 16 · Warum lassen wir eine nullwertige Kapazität
+zu?</p>
+<p><strong>Erwarteter Anschluss</strong> · Ein ausgebuchter Kurs hat
+weiterhin gültige Stammdaten und kann angezeigt werden.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wie wird aus einer unbekannten JSON-Antwort eine Liste, der
+die Oberfläche vertrauen kann?</strong></p>
+<p>Der QueryClient in client.ts wird einmal erzeugt und in main.tsx
+bereitgestellt. queryOptions verbindet Schlüssel und Ladefunktion.
+request prüft den HTTP-Status und liefert unknown. Erst nach parse
+gelangt die Liste in den Erfolgszustand. Das signal erlaubt dem
+Transport, auf einen Abbruch zu reagieren.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const raw = await request(&quot;courses&quot;, undefined, signal)</code></pre>
+<p>Welcher Schritt trennt Transport und fachliches Ergebnis?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Das Array-Schema prüft die
+unbekannte Antwort und liefert typisierte Daten.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Öffne den Netzwerk-Tab vor dem Reload. Verfolge courses vom
+HTTP-Aufruf über request und das Array-Schema bis zur ersten Karte.
+Zeige die Wartezeit im Server und die zwischenzeitliche Ladeansicht.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Ein erfolgreicher
+HTTP-Status garantiert keine passende Struktur. Bei einer grünen
+Netzwerkzeile und Fehleransicht zuerst den Schemafehler prüfen.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Erstelle queries.ts mit catalog und dem Key courses.</li>
+<li>Reiche das Abbruchsignal an request weiter.</li>
+<li>Ersetze den Demokurs durch die geladene Liste und vorläufig den
+ersten Kurs als Formular.</li>
+<li>Behandle pending und error.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Drossele die Verbindung
+und notiere, welche Elemente vor der ersten Antwort sichtbar sind.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Nach einem Reload erscheint die Liste mit React, Barrierefreie
+Formulare und TypeScript. Das Formular verwendet React. Der Netzwerk-Tab
+zeigt GET /api/courses.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum wird der QueryClient außerhalb des Renderns angelegt?</p>
+<p><strong>Musterantwort</strong> · Sein Cache soll mehrere
+Renderdurchläufe und Seitenwechsel überleben.</p>
+<p>Nächste Stunde · Erstes Laden und Hintergrundfehler trennen. Soll ein
+bereits ausgefülltes Formular verschwinden, wenn die Aktualisierung
+fehlschlägt?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/quick-start">TanStack
+Query</a> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults">Cache-Verhalten</a></p>
+<details><summary>Codevergleich · src/Z17/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -1,4 +1,5 @@
+-import { courseSchema } from &quot;./model&quot;;
+-import { demo, type Course } from &quot;../api&quot;;
++import { useQuery } from &quot;@tanstack/react-query&quot;;
++import { catalog } from &quot;./queries&quot;;
++import { type Course } from &quot;../api&quot;;
+ import { useBooking } from &quot;./useBooking&quot;;
+ import { FormProvider } from &quot;react-hook-form&quot;;
+@@ -27,4 +28,16 @@
+ }
+ export default function App() {
+-  return &lt;Booking course={courseSchema.parse(demo)} /&gt;;
++  const r = useQuery(catalog);
++  if (r.isPending) return &lt;p&gt;Katalog lädt …&lt;/p&gt;;
++  if (r.isError) return &lt;p role=&quot;alert&quot;&gt;{r.error.message}&lt;/p&gt;;
++  return (
++    &lt;&gt;
++      {r.data.map((c) =&gt; (
++        &lt;article key={c.id}&gt;
++          {c.title} · {c.free} frei
++        &lt;/article&gt;
++      ))}
++      &lt;Booking course={r.data[0]} /&gt;
++    &lt;/&gt;
++  );
+ }</code></pre>
+<h3 id="queriests">queries.ts</h3>
+<pre class="diff"><code>--- Start/queries.ts
++++ Ziel/queries.ts
+@@ -0,0 +1,8 @@
++import { queryOptions } from &quot;@tanstack/react-query&quot;;
++import { request } from &quot;../api&quot;;
++import { courseSchema } from &quot;./model&quot;;
++export const catalog = queryOptions({
++  queryKey: [&quot;courses&quot;],
++  queryFn: async ({ signal }) =&gt;
++    courseSchema.array().parse(await request(&quot;courses&quot;, undefined, signal)),
++});</code></pre>
+</details><footer><a href="#s16">← Zurück</a><a href="#s18">Weiter →</a></footer></section><section id="s18"><h1 id="18--erstes-laden-und-hintergrundfehler-trennen">18 · Erstes
+Laden und Hintergrundfehler trennen</h1>
+<p><strong>Teamakademie · Modul 3 · TanStack Query und HTTP · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S18/</code> ·
+<code>App.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst einen erstmaligen Ladefehler
+von einer gescheiterten Aktualisierung unterscheiden und einen Entwurf
+erhalten.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 17 · Warum wird der QueryClient außerhalb des Renderns
+angelegt?</p>
+<p><strong>Erwarteter Anschluss</strong> · Sein Cache soll mehrere
+Renderdurchläufe und Seitenwechsel überleben.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Soll ein bereits ausgefülltes Formular verschwinden, wenn die
+Aktualisierung fehlschlägt?</strong></p>
+<p>Bei einem erfolglosen ersten Abruf fehlen verwertbare Daten. Nach
+einer erfolgreichen Antwort kann ein späterer Abruf scheitern, während
+die bisherigen Daten noch vorhanden sind. Ein früher Rücksprung bei
+jedem isError würde das Formular unmounten. Die UI priorisiert deshalb
+vorhandene Daten und kennzeichnet ihre mögliche Veraltung.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>if (query.isRefetchError &amp;&amp; query.data) console.log(&quot;Letzter Stand&quot;)</code></pre>
+<p>Was wäre die Folge eines pauschalen frühen Fehler-Returns?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Die vorhandene Ansicht
+würde entfernt und ihr lokaler Entwurf könnte verloren gehen.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Lade die Seite online, tippe einen Kontakt ein und schalte im
+Netzwerk-Tab auf Offline. Klicke Aktualisieren ohne Reload. Stelle die
+Verbindung wieder her und aktualisiere erneut. Für einen initialen 503
+ändere die Abfrage separat auf courses?fail=1.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Ein Reload im
+Offline-Modus kann bereits das Vite-Dokument blockieren. Für den
+Hintergrundtest muss die geladene Seite offen bleiben.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Ergänze Wiederholen ohne Daten, eine eigene Ansicht bei leerer Liste
+und Aktualisieren mit isFetching.</li>
+<li>Zeige einen Hinweis bei isRefetchError oberhalb der vorhandenen
+Liste.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Simuliere ein gültiges
+leeres Array in der Query-Funktion und erkläre die eigene
+Leermeldung.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Beim Hintergrundfehler bleibt der Kontakt erhalten. Nach
+erfolgreicher Wiederholung verschwindet der Hinweis. Der erste 503 zeigt
+Wiederholen. Setze den API-Pfad anschließend zurück.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Woran unterscheiden wir einen Fehler mit verwendbaren Daten?</p>
+<p><strong>Musterantwort</strong> · Die Query besitzt einen letzten
+erfolgreichen Wert. isRefetchError beschreibt den fehlgeschlagenen
+Folgeabruf.</p>
+<p>Nächste Stunde · Detailabfragen nach Kurs-ID. Wie vermeiden wir, dass
+im TypeScript-Formular die Restplätze des React-Kurses auftauchen?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/quick-start">TanStack
+Query</a> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults">Cache-Verhalten</a></p>
+<details><summary>Codevergleich · src/Z18/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -30,7 +30,20 @@
+   const r = useQuery(catalog);
+   if (r.isPending) return &lt;p&gt;Katalog lädt …&lt;/p&gt;;
+-  if (r.isError) return &lt;p role=&quot;alert&quot;&gt;{r.error.message}&lt;/p&gt;;
++  if (!r.data)
++    return (
++      &lt;p role=&quot;alert&quot;&gt;
++        {r.error.message}
++        &lt;button onClick={() =&gt; void r.refetch()}&gt;Wiederholen&lt;/button&gt;
++      &lt;/p&gt;
++    );
++  if (!r.data.length) return &lt;p&gt;Kein Kurs&lt;/p&gt;;
+   return (
+     &lt;&gt;
++      &lt;button disabled={r.isFetching} onClick={() =&gt; void r.refetch()}&gt;
++        Aktualisieren
++      &lt;/button&gt;
++      {r.isRefetchError &amp;&amp; (
++        &lt;p role=&quot;alert&quot;&gt;Letzter Stand · Abruf fehlgeschlagen&lt;/p&gt;
++      )}
+       {r.data.map((c) =&gt; (
+         &lt;article key={c.id}&gt;</code></pre>
+</details><footer><a href="#s17">← Zurück</a><a href="#s19">Weiter →</a></footer></section><section id="s19"><h1 id="19--detailabfragen-nach-kurs-id">19 · Detailabfragen nach
+Kurs-ID</h1>
+<p><strong>Teamakademie · Modul 3 · TanStack Query und HTTP · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S19/</code> ·
+<code>App.tsx</code>, <code>queries.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst Kursdaten im Cache trennen und
+die Lebensdauer des Entwurfs unabhängig davon steuern.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 18 · Woran unterscheiden wir einen Fehler mit
+verwendbaren Daten?</p>
+<p><strong>Erwarteter Anschluss</strong> · Die Query besitzt einen
+letzten erfolgreichen Wert. isRefetchError beschreibt den
+fehlgeschlagenen Folgeabruf.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wie vermeiden wir, dass im TypeScript-Formular die Restplätze
+des React-Kurses auftauchen?</strong></p>
+<p>Die fachliche Identität einer Detailantwort besteht aus Ressourcentyp
+und ID. Die Funktion details erzeugt für jede ID passende Optionen. Der
+React-Key am Formular löst eine andere Aufgabe. Er trennt lokale
+Entwürfe. Der Query Key trennt Serverdaten.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const key = [&quot;course&quot;, id] as const</code></pre>
+<p>Welche Kurse dürfen diesen Eintrag gemeinsam verwenden?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Nur Abfragen derselben ID
+und derselben Antwortform.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Skizziere die Einträge courses, course mit react und course mit ts.
+Lass alle drei Kurse nacheinander öffnen. Entferne kurz die ID im Query
+Key und zeige die Abweichung. Stelle den Key wieder her.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Ein stabiler Query Key
+allein löscht keinen lokalen Entwurf. Prüfe bei alten Eingaben den
+React-Key des Formulars.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Ergänze details mit ID, URL-Kodierung und Schemaprüfung.</li>
+<li>Gib jeder Karte einen Öffnen-Button.</li>
+<li>Lade den gewählten Kurs in Detail und binde seine ID als Key an
+Booking.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Wechsle die Auswahl bei
+gedrosseltem Netzwerk und untersuche abgebrochene Requests.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>React kostet 240 €, TypeScript 210 €. Ein Wechsel verwirft den
+bisherigen Entwurf. Der ausgebuchte Kurs zeigt null freie Plätze.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum darf der Katalog einen anderen Key als das Detail haben?</p>
+<p><strong>Musterantwort</strong> · Liste und einzelner Kurs haben
+verschiedene Antwortformen und können unabhängig aktualisiert
+werden.</p>
+<p>Nächste Stunde · Frische und Aufbewahrung messen. Wann wird eine
+bekannte Detailansicht sofort sichtbar und wann braucht sie eine neue
+Antwort?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/quick-start">TanStack
+Query</a> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults">Cache-Verhalten</a></p>
+<details><summary>Codevergleich · src/Z19/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -1,4 +1,5 @@
+ import { useQuery } from &quot;@tanstack/react-query&quot;;
+-import { catalog } from &quot;./queries&quot;;
++import { useState } from &quot;react&quot;;
++import { catalog, details } from &quot;./queries&quot;;
+ import { type Course } from &quot;../api&quot;;
+ import { useBooking } from &quot;./useBooking&quot;;
+@@ -28,4 +29,5 @@
+ }
+ export default function App() {
++  const [id, pick] = useState(&quot;react&quot;);
+   const r = useQuery(catalog);
+   if (r.isPending) return &lt;p&gt;Katalog lädt …&lt;/p&gt;;
+@@ -48,9 +50,16 @@
+       {r.data.map((c) =&gt; (
+         &lt;article key={c.id}&gt;
+-          {c.title} · {c.free} frei
++          {c.title} · {c.free} frei{&quot; &quot;}
++          &lt;button onClick={() =&gt; pick(c.id)}&gt;Öffnen&lt;/button&gt;
+         &lt;/article&gt;
+       ))}
+-      &lt;Booking course={r.data[0]} /&gt;
++      &lt;Detail id={id} /&gt;
+     &lt;/&gt;
+   );
+ }
++function Detail({ id }: { id: string }) {
++  const r = useQuery(details(id));
++  if (r.isPending) return &lt;p&gt;Details laden …&lt;/p&gt;;
++  if (r.isError) return &lt;p role=&quot;alert&quot;&gt;Kurs nicht verfügbar&lt;/p&gt;;
++  return &lt;Booking key={id} course={r.data} /&gt;;
++}</code></pre>
+<h3 id="queriests">queries.ts</h3>
+<pre class="diff"><code>--- Start/queries.ts
++++ Ziel/queries.ts
+@@ -7,2 +7,10 @@
+     courseSchema.array().parse(await request(&quot;courses&quot;, undefined, signal)),
+ });
++export const details = (id: string) =&gt;
++  queryOptions({
++    queryKey: [&quot;course&quot;, id],
++    queryFn: async ({ signal }) =&gt;
++      courseSchema.parse(
++        await request(&quot;courses/&quot; + encodeURIComponent(id), undefined, signal),
++      ),
++  });</code></pre>
+</details><footer><a href="#s18">← Zurück</a><a href="#s20">Weiter →</a></footer></section><section id="s20"><h1 id="20--frische-und-aufbewahrung-messen">20 · Frische und
+Aufbewahrung messen</h1>
+<p><strong>Teamakademie · Modul 3 · TanStack Query und HTTP · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S20/</code> ·
+<code>App.tsx</code>, <code>queries.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst aus einer Zeitachse
+vorhersagen, welche Daten verfügbar sind und ob ein Request startet.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 19 · Warum darf der Katalog einen anderen Key als das
+Detail haben?</p>
+<p><strong>Erwarteter Anschluss</strong> · Liste und einzelner Kurs
+haben verschiedene Antwortformen und können unabhängig aktualisiert
+werden.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wann wird eine bekannte Detailansicht sofort sichtbar und
+wann braucht sie eine neue Antwort?</strong></p>
+<p>staleTime misst ab der letzten erfolgreichen Aktualisierung die
+Frische. gcTime betrifft ungenutzte Cache-Einträge ab Wegfall des
+letzten Beobachters. Eine abgelaufene Frist startet für sich allein
+keinen Polling-Abruf. Die Zeiten sind für die Demonstration bewusst kurz
+gewählt.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const timing = { staleTime: 5_000, gcTime: 15_000 }</code></pre>
+<p>Was passiert nach acht Sekunden ohne Beobachter?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Ein frisch geladener
+Eintrag ist inzwischen veraltet, aber noch vorhanden.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Starte jeden Versuch mit frisch geladenem React und wechsle dann zu
+TypeScript. Kehre nach zwei, acht und siebzehn Sekunden zurück. Filtere
+im Netzwerk-Tab auf courses/react. Markiere je Versuch vorhandene Daten,
+Ladehinweis und HTTP-Aufruf.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Die Messung ist
+unbrauchbar, wenn der Tab neu geladen wird. Dabei entsteht auch ein
+neuer QueryClient. Die Zeiten beginnen außerdem an unterschiedlichen
+Ereignissen.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Konfiguriere fünf Sekunden Frische und fünfzehn Sekunden
+Aufbewahrung für Details.</li>
+<li>Zeige die Aktualisierung bei vorhandenen Daten getrennt vom ersten
+Laden an.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Setze staleTime auf
+Infinity und beobachte den Wiedereinstieg nach einer vollständigen
+Entfernung.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Nach zwei Sekunden ist React sofort ohne Abruf da. Nach acht Sekunden
+erscheinen alte Daten mit Aktualisierung. Nach siebzehn Sekunden ohne
+Beobachter kommt der erste Ladezustand zurück.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum bleibt ein aktiver Eintrag nach fünfzehn Sekunden bestehen?</p>
+<p><strong>Musterantwort</strong> · Die Aufbewahrungsfrist für inaktive
+Einträge hat noch nicht begonnen.</p>
+<p>Nächste Stunde · Unabhängige Buchungshistorie. Muss der Verlauf
+warten, bis die Detaildaten eines Kurses geladen sind?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/quick-start">TanStack
+Query</a> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults">Cache-Verhalten</a></p>
+<details><summary>Codevergleich · src/Z20/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -62,4 +62,9 @@
+   if (r.isPending) return &lt;p&gt;Details laden …&lt;/p&gt;;
+   if (r.isError) return &lt;p role=&quot;alert&quot;&gt;Kurs nicht verfügbar&lt;/p&gt;;
+-  return &lt;Booking key={id} course={r.data} /&gt;;
++  return (
++    &lt;&gt;
++      {r.isFetching &amp;&amp; &lt;small&gt;Details aktualisieren …&lt;/small&gt;}
++      &lt;Booking key={id} course={r.data} /&gt;
++    &lt;/&gt;
++  );
+ }</code></pre>
+<h3 id="queriests">queries.ts</h3>
+<pre class="diff"><code>--- Start/queries.ts
++++ Ziel/queries.ts
+@@ -9,4 +9,6 @@
+ export const details = (id: string) =&gt;
+   queryOptions({
++    staleTime: 5000,
++    gcTime: 15000,
+     queryKey: [&quot;course&quot;, id],
+     queryFn: async ({ signal }) =&gt;</code></pre>
+</details><footer><a href="#s19">← Zurück</a><a href="#s21">Weiter →</a></footer></section><section id="s21"><h1 id="21--unabhängige-buchungshistorie">21 · Unabhängige
+Buchungshistorie</h1>
+<p><strong>Teamakademie · Modul 3 · TanStack Query und HTTP · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S21/</code> ·
+<code>App.tsx</code>, <code>queries.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst eine unabhängige Bestellliste
+laden und ihre Fehler lokal behandeln.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 20 · Warum bleibt ein aktiver Eintrag nach fünfzehn
+Sekunden bestehen?</p>
+<p><strong>Erwarteter Anschluss</strong> · Die Aufbewahrungsfrist für
+inaktive Einträge hat noch nicht begonnen.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Muss der Verlauf warten, bis die Detaildaten eines Kurses
+geladen sind?</strong></p>
+<p>Der Verlauf hat eine eigene Identität und benötigt keine ausgewählte
+ID. Er kann gleichzeitig mit dem Detail laden, sobald der Katalog die
+untergeordneten Komponenten rendert. Eine eigene Fehleransicht
+verhindert, dass ein fehlgeschlagener Verlauf das Formular
+verdrängt.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const summary = orders.map(o =&gt; [o.id, o.total])</code></pre>
+<p>Warum wird die Beleg-ID statt der Kurs-ID verwendet?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Mehrere Belege können
+denselben Kurs betreffen.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Skizziere den tatsächlichen Start der drei Requests auf einer
+Zeitachse. Markiere, wann der Katalog das erste Mal die Kinder rendert.
+Vergleiche den zeitlichen Beginn von Details und Verlauf in der
+Netzwerkanalyse.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wenn der Verlauf von
+der Kurs-ID abhängt, wurde der aktuelle Filter versehentlich zur
+Voraussetzung gemacht. Die API liefert alle Bestellungen des
+Laborservers.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Definiere orders mit einem eigenen Key und orderSchema.array().</li>
+<li>Implementiere History mit Anzahl, Kurs, Personenzahl und
+Betrag.</li>
+<li>Zeige History neben dem Detail im Komponentenbaum.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Rufe GET /api/orders im
+Browser auf und vergleiche die Felder mit dem Modell.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Nach dem Zurücksetzen erscheint Buchungen (0). GET /api/orders und
+das Detail können nach dem Katalog überlappend starten. Nur die History
+soll bei einem Fehler ihres Endpunkts ausfallen.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum ist eine leere Historie ein Erfolg?</p>
+<p><strong>Musterantwort</strong> · Ein gültiges leeres Array
+beantwortet die Frage vollständig. Es wurden noch keine Buchungen
+gespeichert.</p>
+<p>Nächste Stunde · Einen validierten Auftrag buchen. Wie unterscheiden
+wir einen gültigen Submit von einer erfolgreich gespeicherten
+Buchung?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/quick-start">TanStack
+Query</a> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults">Cache-Verhalten</a></p>
+<details><summary>Codevergleich · src/Z21/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -1,5 +1,5 @@
+ import { useQuery } from &quot;@tanstack/react-query&quot;;
+ import { useState } from &quot;react&quot;;
+-import { catalog, details } from &quot;./queries&quot;;
++import { catalog, details, orders } from &quot;./queries&quot;;
+ import { type Course } from &quot;../api&quot;;
+ import { useBooking } from &quot;./useBooking&quot;;
+@@ -55,4 +55,5 @@
+       ))}
+       &lt;Detail id={id} /&gt;
++      &lt;History /&gt;
+     &lt;/&gt;
+   );
+@@ -69,2 +70,17 @@
+   );
+ }
++function History() {
++  const r = useQuery(orders);
++  if (!r.data)
++    return &lt;p&gt;{r.isError ? &quot;Verlauf nicht verfügbar&quot; : &quot;Verlauf lädt …&quot;}&lt;/p&gt;;
++  return (
++    &lt;section&gt;
++      &lt;h2&gt;Buchungen ({r.data.length})&lt;/h2&gt;
++      {r.data.map((x) =&gt; (
++        &lt;p key={x.id}&gt;
++          {x.title} · {x.count} Plätze · {x.total} €
++        &lt;/p&gt;
++      ))}
++    &lt;/section&gt;
++  );
++}</code></pre>
+<h3 id="queriests">queries.ts</h3>
+<pre class="diff"><code>--- Start/queries.ts
++++ Ziel/queries.ts
+@@ -17,2 +17,8 @@
+       ),
+   });
++import { orderSchema } from &quot;./model&quot;;
++export const orders = queryOptions({
++  queryKey: [&quot;orders&quot;],
++  queryFn: async ({ signal }) =&gt;
++    orderSchema.array().parse(await request(&quot;orders&quot;, undefined, signal)),
++});</code></pre>
+</details><footer><a href="#s20">← Zurück</a><a href="#s22">Weiter →</a></footer></section><section id="s22"><h1 id="22--einen-validierten-auftrag-buchen">22 · Einen validierten
+Auftrag buchen</h1>
+<p><strong>Teamakademie · Modul 3 · TanStack Query und HTTP · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S22/</code> ·
+<code>App.tsx</code>, <code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst einen geprüften Gruppenauftrag
+versenden und seinen HTTP-Status vom Formularstatus unterscheiden.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 21 · Warum ist eine leere Historie ein Erfolg?</p>
+<p><strong>Erwarteter Anschluss</strong> · Ein gültiges leeres Array
+beantwortet die Frage vollständig. Es wurden noch keine Buchungen
+gespeichert.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wie unterscheiden wir einen gültigen Submit von einer
+erfolgreich gespeicherten Buchung?</strong></p>
+<p>Die Gruppe kennt mutate bereits. Hier zählt die Übergabegrenze. Der
+Hook baut aus Valid einen Payload. Die Mutation ruft die HTTP-API auf
+und prüft den Beleg. mutate startet die asynchrone Arbeit und gibt kein
+Promise für handleSubmit zurück. Deshalb sperrt mutation.isPending das
+Formular.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>mutation.mutate(toRequest(courseId, data))</code></pre>
+<p>Welche Funktion bestimmt die Form der Nutzdaten?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · toRequest erzeugt den
+Auftrag. mutate reicht ihn an die Mutation weiter.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Lasse einen Teilnehmer die vorhandene Mutationserfahrung in einer
+Minute zusammenfassen. Zeige im Netzwerk-Tab zuerst eine ungültige
+Abgabe ohne Request und anschließend eine gültige mit POST. Vergleiche
+Payload und Antwort.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · isSubmitting kann hier
+früher enden als der Request. Wer die Lebensdauer angleichen will, muss
+ein Promise zurückgeben und dessen Fehler behandeln.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Ergänze useMutation in useBooking.</li>
+<li>Übermittle den Auftrag an orders, prüfe receiptSchema und zeige
+Status und Fehler an.</li>
+<li>Sperre das Fieldset beim Senden und verhindere Buchungen bei null
+Plätzen.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Untersuche im Debugger,
+welche Variablen der mutationFn tatsächlich übergeben werden.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Ein ungültiger Name erzeugt keinen POST. Eine gültige Einzelbuchung
+ergibt 201 und 240 €. Die Zahl im Katalog bleibt in diesem Zwischenstand
+veraltet. Ein Reload zeigt den gespeicherten Stand.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum ist ein erfolgreicher POST noch kein aktualisierter
+Katalog?</p>
+<p><strong>Musterantwort</strong> · Der Schreibvorgang und die
+beobachteten Leseergebnisse haben getrennte Zustände.</p>
+<p>Nächste Stunde · Drei Cache-Einträge nachführen. Welche Ansichten
+müssen nach genau einer Buchung aktualisiert sein?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/quick-start">TanStack
+Query</a> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults">Cache-Verhalten</a></p>
+<details><summary>Codevergleich · src/Z22/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -7,5 +7,5 @@
+ import { Contact, Delivery, People, Estimate, DraftActions } from &quot;./Fields&quot;;
+ export function Booking({ course }: { course: Course }) {
+-  const { form, submit } = useBooking(course.id, course.free);
++  const { form, submit, mutation } = useBooking(course.id, course.free);
+   return (
+     &lt;section&gt;
+@@ -16,11 +16,20 @@
+       &lt;FormProvider {...form}&gt;
+         &lt;form noValidate onSubmit={submit}&gt;
+-          &lt;Contact /&gt;
+-          &lt;Delivery /&gt;
+-          &lt;People /&gt;
+-          &lt;Estimate price={course.price} /&gt;
+-          &lt;p role=&quot;alert&quot;&gt;{form.formState.errors.root?.capacity?.message}&lt;/p&gt;
+-          &lt;DraftActions /&gt;
+-          &lt;button&gt;Prüfen&lt;/button&gt;
++          &lt;fieldset disabled={mutation.isPending}&gt;
++            &lt;Contact /&gt;
++            &lt;Delivery /&gt;
++            &lt;People /&gt;
++            &lt;Estimate price={course.price} /&gt;
++            &lt;p role=&quot;alert&quot;&gt;{form.formState.errors.root?.capacity?.message}&lt;/p&gt;
++            &lt;DraftActions /&gt;
++            &lt;button disabled={!course.free}&gt;Buchen&lt;/button&gt;
++          &lt;/fieldset&gt;
++          &lt;p role=&quot;status&quot;&gt;
++            {mutation.isPending
++              ? &quot;Sende …&quot;
++              : mutation.isSuccess
++                ? &quot;Gebucht&quot;
++                : mutation.error?.message}
++          &lt;/p&gt;
+         &lt;/form&gt;
+       &lt;/FormProvider&gt;</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -1,3 +1,6 @@
+ import { zodResolver } from &quot;@hookform/resolvers/zod&quot;;
++import { useMutation } from &quot;@tanstack/react-query&quot;;
++import { request } from &quot;../api&quot;;
++import { receiptSchema, type Payload } from &quot;./model&quot;;
+ import { useForm } from &quot;react-hook-form&quot;;
+ import { schema, toRequest, type Draft, type Valid } from &quot;./model&quot;;
+@@ -15,4 +18,8 @@
+     },
+   });
++  const mutation = useMutation({
++    mutationFn: async (payload: Payload) =&gt;
++      receiptSchema.parse(await request(&quot;orders&quot;, payload)),
++  });
+   const submit = form.handleSubmit((data) =&gt; {
+     if (data.people.length &gt; free) {
+@@ -20,6 +27,6 @@
+       return;
+     }
+-    console.log(toRequest(courseId, data));
++    mutation.mutate(toRequest(courseId, data));
+   });
+-  return { form, submit };
++  return { form, submit, mutation };
+ }</code></pre>
+</details><footer><a href="#s21">← Zurück</a><a href="#s23">Weiter →</a></footer></section><section id="s23"><h1 id="23--drei-cache-einträge-nachführen">23 · Drei Cache-Einträge
+nachführen</h1>
+<p><strong>Teamakademie · Modul 3 · TanStack Query und HTTP · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S23/</code> ·
+<code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst begründen, welche
+Cache-Einträge direkt ersetzt und welche neu geladen werden.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 22 · Warum ist ein erfolgreicher POST noch kein
+aktualisierter Katalog?</p>
+<p><strong>Erwarteter Anschluss</strong> · Der Schreibvorgang und die
+beobachteten Leseergebnisse haben getrennte Zustände.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Welche Ansichten müssen nach genau einer Buchung aktualisiert
+sein?</strong></p>
+<p>Die Antwort enthält den vollständigen Kurs und einen einzelnen Beleg.
+Den Detailwert können wir direkt ersetzen. Für die gesamte Liste und den
+gesamten Verlauf fehlen die übrigen Datensätze. Beide werden
+invalidiert. Die aktiven Abrufe können parallel laufen. Inaktive
+Einträge werden als veraltet markiert.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>client.setQueryData(details(course.id).queryKey, course)</code></pre>
+<p>Welcher Vertrag muss für diese Zuweisung erfüllt sein?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Die Antwort muss ein
+vollständiges Detailobjekt für genau diese ID enthalten.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Zeichne vor dem Programmieren drei Zeilen für Detail, Katalog und
+Verlauf. Ordne jeder Zeile die benötigte Antwortform zu. Führe erst
+setQueryData aus, dann beide Invalidierungen. Beobachte die Zahl der
+GETs.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Ohne das zurückgegebene
+oder erwartete Promise endet der Pending-Zustand früher. Zeige die
+Auswirkung mit gedrosseltem Netzwerk.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Schreibe im erfolgreichen Callback den Kurs unter
+details(course.id).queryKey.</li>
+<li>Warte per Promise.all auf die Invalidierungen von catalog und
+orders.</li>
+<li>Setze den Entwurf danach zurück.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Entferne vorübergehend
+History aus dem Baum und prüfe, ob die Invalidierung sofort einen GET
+auslöst.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Nach einem Reset und einer Buchung zeigen Karte und Detail zwei freie
+Plätze. Der Verlauf zeigt eine Buchung über 240 €. Eine leere
+Teilnehmerzeile steht für den nächsten Auftrag bereit.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum ist ein einzelner Beleg kein Ersatz für die Bestellliste?</p>
+<p><strong>Musterantwort</strong> · Er kennt weder alle älteren Aufträge
+noch deren Sortierung.</p>
+<p>Nächste Stunde · Serverfehler und konkurrierende Buchungen. Warum
+kann eine lokal zulässige Buchung wenige Sekunden später scheitern?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/quick-start">TanStack
+Query</a> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults">Cache-Verhalten</a></p>
+<details><summary>Codevergleich · src/Z23/</summary><h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -1,3 +1,5 @@
+ import { zodResolver } from &quot;@hookform/resolvers/zod&quot;;
++import { catalog, details, orders } from &quot;./queries&quot;;
++import { client } from &quot;../client&quot;;
+ import { useMutation } from &quot;@tanstack/react-query&quot;;
+ import { request } from &quot;../api&quot;;
+@@ -21,4 +23,12 @@
+     mutationFn: async (payload: Payload) =&gt;
+       receiptSchema.parse(await request(&quot;orders&quot;, payload)),
++    onSuccess: async ({ course }) =&gt; {
++      client.setQueryData(details(course.id).queryKey, course);
++      await Promise.all([
++        client.invalidateQueries({ queryKey: catalog.queryKey }),
++        client.invalidateQueries({ queryKey: orders.queryKey }),
++      ]);
++      form.reset();
++    },
+   });
+   const submit = form.handleSubmit((data) =&gt; {</code></pre>
+</details><footer><a href="#s22">← Zurück</a><a href="#s24">Weiter →</a></footer></section><section id="s24"><h1 id="24--serverfehler-und-konkurrierende-buchungen">24 · Serverfehler
+und konkurrierende Buchungen</h1>
+<p><strong>Teamakademie · Modul 3 · TanStack Query und HTTP · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S24/</code> ·
+<code>App.tsx</code>, <code>useBooking.ts</code></p>
+<p><strong>Lernziel</strong> · Du kannst eine Ablehnung einem Feld
+zuordnen und einen echten Kapazitätskonflikt in zwei Tabs
+reproduzieren.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 23 · Warum ist ein einzelner Beleg kein Ersatz für die
+Bestellliste?</p>
+<p><strong>Erwarteter Anschluss</strong> · Er kennt weder alle älteren
+Aufträge noch deren Sortierung.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Warum kann eine lokal zulässige Buchung wenige Sekunden
+später scheitern?</strong></p>
+<p>Eine 422-Antwort benennt hier ein korrigierbares Kontaktfeld. Ein
+409-Konflikt bedeutet, dass die tatsächliche Kapazität nicht mehr
+reicht. Der Hook aktualisiert die betroffenen Ressourcen und erhält den
+Entwurf. Die lokale Vorprüfung verbessert die Bedienung. Die letzte
+Entscheidung trifft die API.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>form.setError(&quot;contact&quot;, { type: &quot;server&quot;, message: err.message })</code></pre>
+<p>Wo würde ein echter Kapazitätskonflikt hingehören?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Er betrifft die gesamte
+Buchung. Die UI zeigt ihn beim Auftrag und lädt die Kapazität neu.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Öffne zwei Tabs auf demselben Laborserver. Bereite in A drei Personen
+vor. Buche in B eine Person. Sende A ohne Reload ab. Erkläre den
+Unterschied zum separaten Test mit <a
+href="mailto:belegt@example.org">belegt@example.org</a>. Die
+automatische Fokusaktualisierung ist im Labor deaktiviert.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wenn beide Tabs
+verschiedene Server benutzen, gibt es keinen gemeinsamen Bestand.
+Vergleiche Host und Port. Bei einem Reload verschwindet der lokale
+Entwurf.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Ordne den Kontaktfehler mit setError zu.</li>
+<li>Invalidiere bei 409 Katalog und Detail.</li>
+<li>Setze beim Korrigieren den Mutationsstatus zurück.</li>
+<li>Lösche den Entwurf nur nach erfolgreicher Buchung.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Vergleiche den
+Zwei-Tab-Versuch mit dem automatisierten Test für vier gleichzeitige
+Aufträge.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p><a href="mailto:belegt@example.org">belegt@example.org</a> erzeugt
+422 am Kontakt. Im Zwei-Tab-Versuch erhält A einen 409, zeigt zwei freie
+Plätze und behält die Eingaben. Nach Entfernen einer Zeile ist eine neue
+Buchung möglich.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum löst eine Client-Sperre das Konkurrenzproblem nicht?</p>
+<p><strong>Musterantwort</strong> · Andere Browser und Prozesse teilen
+diese Sperre nicht. Der Server muss die Vergabe selbst absichern.</p>
+<p>Nächste Stunde · Das vorhandene Portal unter einen Router setzen. Wer
+bleibt beim Wechsel zur Hilfe montiert und welcher Zustand geht
+verloren?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/quick-start">TanStack
+Query</a> · <a
+href="https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults">Cache-Verhalten</a></p>
+<details><summary>Codevergleich · src/Z24/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -15,5 +15,11 @@
+       &lt;/p&gt;
+       &lt;FormProvider {...form}&gt;
+-        &lt;form noValidate onSubmit={submit}&gt;
++        &lt;form
++          onChange={() =&gt; {
++            if (!mutation.isPending) mutation.reset();
++          }}
++          noValidate
++          onSubmit={submit}
++        &gt;
+           &lt;fieldset disabled={mutation.isPending}&gt;
+             &lt;Contact /&gt;</code></pre>
+<h3 id="usebookingts">useBooking.ts</h3>
+<pre class="diff"><code>--- Start/useBooking.ts
++++ Ziel/useBooking.ts
+@@ -3,5 +3,5 @@
+ import { client } from &quot;../client&quot;;
+ import { useMutation } from &quot;@tanstack/react-query&quot;;
+-import { request } from &quot;../api&quot;;
++import { request, ApiError } from &quot;../api&quot;;
+ import { receiptSchema, type Payload } from &quot;./model&quot;;
+ import { useForm } from &quot;react-hook-form&quot;;
+@@ -31,4 +31,15 @@
+       form.reset();
+     },
++    onError: async (err) =&gt; {
++      if (err instanceof ApiError &amp;&amp; err.field === &quot;contact&quot;) {
++        form.setError(&quot;contact&quot;, { type: &quot;server&quot;, message: err.message });
++        return;
++      }
++      if (err instanceof ApiError &amp;&amp; err.status === 409)
++        await Promise.all([
++          client.invalidateQueries({ queryKey: catalog.queryKey }),
++          client.invalidateQueries({ queryKey: details(courseId).queryKey }),
++        ]);
++    },
+   });
+   const submit = form.handleSubmit((data) =&gt; {</code></pre>
+</details><footer><a href="#s23">← Zurück</a><a href="#s25">Weiter →</a></footer></section><section id="s25"><h1 id="25--das-vorhandene-portal-unter-einen-router-setzen">25 · Das
+vorhandene Portal unter einen Router setzen</h1>
+<p><strong>Teamakademie · Modul 4 · TanStack Router und Abnahme · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S25/</code> ·
+<code>App.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst eine vorhandene Ansicht als
+Indexroute in einen gemeinsamen Seitenrahmen integrieren.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen. Die Übungsroute
+beginnt bei <code>/start/25</code>. Die entsprechende Zielroute beginnt
+bei <code>/ziel/25</code>.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 24 · Warum löst eine Client-Sperre das
+Konkurrenzproblem nicht?</p>
+<p><strong>Erwarteter Anschluss</strong> · Andere Browser und Prozesse
+teilen diese Sperre nicht. Der Server muss die Vergabe selbst
+absichern.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wer bleibt beim Wechsel zur Hilfe montiert und welcher
+Zustand geht verloren?</strong></p>
+<p>Der gemeinsame Rahmen liegt in der Root-Route. Outlet zeigt die
+passende Kindroute. Home enthält den bisherigen Arbeitsplatz. Der
+QueryClient liegt außerhalb des Routers und überlebt interne Navigation.
+Lokale Formularwerte gehören weiterhin zur entfernten Komponente.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const root = createRootRoute({ component: () =&gt; &lt;Outlet /&gt; })</code></pre>
+<p>Was fehlt bei einer sichtbaren Navigation ohne Seiteninhalt oft im
+Layout?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Der Platzhalter für die
+Kindroute oder die Zuordnung zum richtigen Elternknoten.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Zeichne den Baum QueryClientProvider, RouterProvider, Root, Outlet
+und Home. Entferne Outlet testweise. Erkläre das sichtbare Menü bei
+fehlendem Inhalt. Stelle Outlet wieder her und wechsle zur Hilfe.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wenn Links aus der
+Übung herausführen, prüfe den Basispfad. Für das Ziel dieser Stunde
+lautet er /ziel/25. Die Laborsegmente sind kein fachlicher Teil des
+Katalogs.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Benenne die bisherige App in Home um.</li>
+<li>Definiere Root, Index und Hilfe mit Links.</li>
+<li>Erzeuge den Router auf Modulebene.</li>
+<li>Nutze als basepath die ersten beiden Laborsegmente inklusive
+führendem Slash.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Ergänze einen kurzen
+Hinweis auf den Entwurfsverlust im Hilfetext.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Hilfe und Katalog sind über Links, Zurück und Vorwärts erreichbar.
+Nach Wechsel zur Hilfe und zurück ist der ungespeicherte Entwurf
+verloren. Serverbuchungen bleiben bestehen.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum steht die Routerinstanz außerhalb von App?</p>
+<p><strong>Musterantwort</strong> · Sie soll nicht bei jedem Render neu
+entstehen und ihre Navigation verlieren.</p>
+<p>Nächste Stunde · Direktlinks ersetzen die lokale Auswahl. Was muss
+ein Link enthalten, damit ein anderes Team denselben Kurs öffnen
+kann?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/routing/code-based-routing">Routen
+im Code</a> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/search-params">Search</a>
+· <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/external-data-loading">Externe
+Daten</a></p>
+<details><summary>Codevergleich · src/Z25/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -43,5 +43,5 @@
+   );
+ }
+-export default function App() {
++function Home() {
+   const [id, pick] = useState(&quot;react&quot;);
+   const r = useQuery(catalog);
+@@ -100,2 +100,43 @@
+   );
+ }
++import {
++  createRootRoute,
++  createRoute,
++  createRouter,
++  RouterProvider,
++  Link,
++  Outlet,
++} from &quot;@tanstack/react-router&quot;;
++const root = createRootRoute({
++  component: () =&gt; (
++    &lt;&gt;
++      &lt;nav&gt;
++        &lt;Link to=&quot;/&quot;&gt;Katalog&lt;/Link&gt;
++        &lt;Link to=&quot;/hilfe&quot;&gt;Hilfe&lt;/Link&gt;
++      &lt;/nav&gt;
++      &lt;Outlet /&gt;
++    &lt;/&gt;
++  ),
++});
++const home = createRoute({
++  getParentRoute: () =&gt; root,
++  path: &quot;/&quot;,
++  component: Home,
++});
++const help = createRoute({
++  getParentRoute: () =&gt; root,
++  path: &quot;hilfe&quot;,
++  component: () =&gt; (
++    &lt;p&gt;
++      Ein bis vier Personen pro Auftrag. Für Vor-Ort-Kurse ist ein Raum
++      erforderlich.
++    &lt;/p&gt;
++  ),
++});
++const router = createRouter({
++  routeTree: root.addChildren([home, help]),
++  basepath: location.pathname.split(&quot;/&quot;).slice(0, 3).join(&quot;/&quot;),
++});
++export default function App() {
++  return &lt;RouterProvider router={router} /&gt;;
++}</code></pre>
+</details><footer><a href="#s24">← Zurück</a><a href="#s26">Weiter →</a></footer></section><section id="s26"><h1 id="26--direktlinks-ersetzen-die-lokale-auswahl">26 · Direktlinks
+ersetzen die lokale Auswahl</h1>
+<p><strong>Teamakademie · Modul 4 · TanStack Router und Abnahme · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S26/</code> ·
+<code>App.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst den Kurs allein aus einem
+kopierten Link wiederherstellen.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen. Die Übungsroute
+beginnt bei <code>/start/26</code>. Die entsprechende Zielroute beginnt
+bei <code>/ziel/26</code>.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 25 · Warum steht die Routerinstanz außerhalb von
+App?</p>
+<p><strong>Erwarteter Anschluss</strong> · Sie soll nicht bei jedem
+Render neu entstehen und ihre Navigation verlieren.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Was muss ein Link enthalten, damit ein anderes Team denselben
+Kurs öffnen kann?</strong></p>
+<p>Die URL trägt die fachliche Kurs-ID. Die Route liest sie über
+useParams und reicht sie an Detail weiter. Die Abfrage nutzt weiterhin
+dieselbe Optionsfunktion. Ein zweiter lokaler Auswahlzustand könnte von
+der Browserhistorie abweichen und wird deshalb entfernt.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>&lt;Link to=&quot;/kurs/$id&quot; params={{ id: course.id }}&gt;Öffnen&lt;/Link&gt;</code></pre>
+<p>Welche Werte sind zur Laufzeit im Link sichtbar?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Der konkrete Kursbezeichner
+ersetzt den Platzhalter in der Adresse.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Öffne zunächst die alte Ansicht und kopiere nach Auswahl von
+TypeScript die Adresse. Vergleiche mit dem neuen Pfad kurs/ts. Zeige den
+Unterschied zwischen dem Platzhalter $id in der Definition und dem Wert
+ts in der URL.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Die URL gehört zur
+Route, die ID zum Query Key und der Entwurf zum Formular. Ein Fehler auf
+einer Ebene lässt sich nicht durch eine zweite ID-Variable dauerhaft
+korrigieren.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Ersetze Auswahlbuttons durch Links mit params.</li>
+<li>Entferne pick und den lokalen ID-State.</li>
+<li>Lege kurs/$id als Kind an und rendere Detail mit der gelesenen
+ID.</li>
+<li>Belasse die Historie zunächst auf Home.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Öffne den ausgebuchten
+Kurs über einen Direktlink und kontrolliere die Submit-Sperre.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Der Link für TypeScript endet auf /kurs/ts. Ein Reload zeigt
+TypeScript mit 210 €. Eine unbekannte ID wird als nicht verfügbar
+angezeigt. Zurück führt zum Katalog.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum bleibt Detail als eigene Komponente sinnvoll?</p>
+<p><strong>Musterantwort</strong> · Die Datenabfrage und die Darstellung
+können unabhängig von der Quelle der ID verwendet werden.</p>
+<p>Nächste Stunde · Einen teilbaren Verfügbarkeitsfilter entwickeln. Wie
+wird aus einer frei editierbaren URL eine zuverlässige
+Filterentscheidung?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/routing/code-based-routing">Routen
+im Code</a> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/search-params">Search</a>
+· <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/external-data-loading">Externe
+Daten</a></p>
+<details><summary>Codevergleich · src/Z26/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -1,4 +1,3 @@
+ import { useQuery } from &quot;@tanstack/react-query&quot;;
+-import { useState } from &quot;react&quot;;
+ import { catalog, details, orders } from &quot;./queries&quot;;
+ import { type Course } from &quot;../api&quot;;
+@@ -44,5 +43,4 @@
+ }
+ function Home() {
+-  const [id, pick] = useState(&quot;react&quot;);
+   const r = useQuery(catalog);
+   if (r.isPending) return &lt;p&gt;Katalog lädt …&lt;/p&gt;;
+@@ -66,8 +64,9 @@
+         &lt;article key={c.id}&gt;
+           {c.title} · {c.free} frei{&quot; &quot;}
+-          &lt;button onClick={() =&gt; pick(c.id)}&gt;Öffnen&lt;/button&gt;
++          &lt;Link to=&quot;/kurs/$id&quot; params={{ id: c.id }}&gt;
++            Öffnen
++          &lt;/Link&gt;
+         &lt;/article&gt;
+       ))}
+-      &lt;Detail id={id} /&gt;
+       &lt;History /&gt;
+     &lt;/&gt;
+@@ -134,6 +133,15 @@
+   ),
+ });
++const coursePage = createRoute({
++  getParentRoute: () =&gt; root,
++  path: &quot;kurs/$id&quot;,
++  component: CoursePage,
++});
++function CoursePage() {
++  const { id } = coursePage.useParams();
++  return &lt;Detail id={id} /&gt;;
++}
+ const router = createRouter({
+-  routeTree: root.addChildren([home, help]),
++  routeTree: root.addChildren([home, help, coursePage]),
+   basepath: location.pathname.split(&quot;/&quot;).slice(0, 3).join(&quot;/&quot;),
+ });</code></pre>
+</details><footer><a href="#s25">← Zurück</a><a href="#s27">Weiter →</a></footer></section><section id="s27"><h1 id="27--einen-teilbaren-verfügbarkeitsfilter-entwickeln">27 · Einen
+teilbaren Verfügbarkeitsfilter entwickeln</h1>
+<p><strong>Teamakademie · Modul 4 · TanStack Router und Abnahme · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S27/</code> ·
+<code>App.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst externe Filterwerte prüfen und
+eine passende Ansicht ohne zusätzlichen API-Abruf ableiten.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen. Die Übungsroute
+beginnt bei <code>/start/27</code>. Die entsprechende Zielroute beginnt
+bei <code>/ziel/27</code>.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 26 · Warum bleibt Detail als eigene Komponente
+sinnvoll?</p>
+<p><strong>Erwarteter Anschluss</strong> · Die Datenabfrage und die
+Darstellung können unabhängig von der Quelle der ID verwendet
+werden.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wie wird aus einer frei editierbaren URL eine zuverlässige
+Filterentscheidung?</strong></p>
+<p>Ein Search-Parameter beschreibt die aktuelle Ansicht. validateSearch
+prüft die externe Eingabe. Das Zod-Enum begrenzt sie auf all und free.
+catch liefert einen Ersatzwert bei fehlenden oder ungültigen Werten. Die
+gesamte Liste befindet sich bereits im Cache, daher wird lokal
+gefiltert.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const show = z.enum([&quot;all&quot;, &quot;free&quot;]).catch(&quot;all&quot;)</code></pre>
+<p>Schreibt der Ersatzwert die Browseradresse um?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Er bestimmt den Wert der
+Auswertung. Eine Bereinigung der sichtbaren Adresse braucht eine
+Navigation.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Ergänze in der Adresse ?show=unbekannt. Vergleiche den Adresstext mit
+dem geprüften Modus. Beobachte die Zahl der Kurse und der GETs beim
+Wechsel ohne Seitenreload.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wird der Modus
+zusätzlich lokal gespeichert, kann Zurück einen alten Filter zeigen.
+Prüfe, ob die Anzeige direkt aus home.useSearch entsteht.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Erstelle das Filterschema und binde es an Home.</li>
+<li>Ergänze Links für Alle und Freie Kurse.</li>
+<li>Leite visible und die Trefferzahl aus der geladenen Liste und dem
+geprüften Modus ab.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Entwerfe einen dritten
+Modus für ausschließlich ausgebuchte Kurse.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Mit frischen Labordaten zeigt Alle drei und Freie Kurse zwei
+Einträge. Ein ungültiger Modus liefert drei Treffer. Der Filterwechsel
+benötigt keine weitere Kursliste vom Server.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Wann müsste show Teil des Query Keys sein?</p>
+<p><strong>Musterantwort</strong> · Wenn der Server je nach Modus ein
+anderes Ergebnis liefert und wir diese Antworten getrennt speichern.</p>
+<p>Nächste Stunde · Den Filter über den Detailweg erhalten. Warum zeigt
+der Link zur Liste plötzlich wieder alle Kurse?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/routing/code-based-routing">Routen
+im Code</a> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/search-params">Search</a>
+· <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/external-data-loading">Externe
+Daten</a></p>
+<details><summary>Codevergleich · src/Z27/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -43,4 +43,5 @@
+ }
+ function Home() {
++  const { show } = home.useSearch();
+   const r = useQuery(catalog);
+   if (r.isPending) return &lt;p&gt;Katalog lädt …&lt;/p&gt;;
+@@ -53,6 +54,16 @@
+     );
+   if (!r.data.length) return &lt;p&gt;Kein Kurs&lt;/p&gt;;
++  const visible = r.data.filter((c) =&gt; show === &quot;all&quot; || c.free &gt; 0);
+   return (
+     &lt;&gt;
++      &lt;nav&gt;
++        &lt;Link to=&quot;/&quot; search={{ show: &quot;all&quot; }}&gt;
++          Alle
++        &lt;/Link&gt;
++        &lt;Link to=&quot;/&quot; search={{ show: &quot;free&quot; }}&gt;
++          Freie Kurse
++        &lt;/Link&gt;
++      &lt;/nav&gt;
++      &lt;p&gt;{visible.length} Treffer&lt;/p&gt;
+       &lt;button disabled={r.isFetching} onClick={() =&gt; void r.refetch()}&gt;
+         Aktualisieren
+@@ -61,5 +72,5 @@
+         &lt;p role=&quot;alert&quot;&gt;Letzter Stand · Abruf fehlgeschlagen&lt;/p&gt;
+       )}
+-      {r.data.map((c) =&gt; (
++      {visible.map((c) =&gt; (
+         &lt;article key={c.id}&gt;
+           {c.title} · {c.free} frei{&quot; &quot;}
+@@ -118,7 +129,10 @@
+   ),
+ });
++import { z } from &quot;zod&quot;;
++const filters = z.object({ show: z.enum([&quot;all&quot;, &quot;free&quot;]).catch(&quot;all&quot;) });
+ const home = createRoute({
+   getParentRoute: () =&gt; root,
+   path: &quot;/&quot;,
++  validateSearch: (v) =&gt; filters.parse(v),
+   component: Home,
+ });</code></pre>
+</details><footer><a href="#s26">← Zurück</a><a href="#s28">Weiter →</a></footer></section><section id="s28"><h1 id="28--den-filter-über-den-detailweg-erhalten">28 · Den Filter über
+den Detailweg erhalten</h1>
+<p><strong>Teamakademie · Modul 4 · TanStack Router und Abnahme · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S28/</code> ·
+<code>App.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst eine gefilterte Ansicht über
+einen direkten Detailaufruf und einen expliziten Rückweg erhalten.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen. Die Übungsroute
+beginnt bei <code>/start/28</code>. Die entsprechende Zielroute beginnt
+bei <code>/ziel/28</code>.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 27 · Wann müsste show Teil des Query Keys sein?</p>
+<p><strong>Erwarteter Anschluss</strong> · Wenn der Server je nach Modus
+ein anderes Ergebnis liefert und wir diese Antworten getrennt
+speichern.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Warum zeigt der Link zur Liste plötzlich wieder alle
+Kurse?</strong></p>
+<p>Der Browser-Zurück-Button kennt die Historie. Ein ausdrücklich
+gesetzter Link erzeugt dagegen ein neues Ziel. Der ursprüngliche Modus
+muss auf dem Hinweg im Detail-Link und auf dem Rückweg im Listen-Link
+stehen. Beide Routen prüfen dieselbe Eingabe.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const { show } = coursePage.useSearch()</code></pre>
+<p>Wann ist der ursprüngliche Modus bereits verloren?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Wenn der Link zur
+Detailseite ihn nicht mitgegeben hat.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Beginne unter Freie Kurse. Kopiere den Detail-Link in einen leeren
+Tab ohne Vorgeschichte. Vergleiche dort einen generischen Katalog-Link
+mit einem Link, der den Modus explizit übernimmt.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wird nur der Rückweg
+angepasst, kann der Modus beim Öffnen der Detailseite bereits fehlen.
+Prüfe die Adresse vor und nach jedem Klick.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Reiche show über search an die Detailseite weiter.</li>
+<li>Validiere den Modus dort mit demselben Schema.</li>
+<li>Ergänze Zur Ergebnisliste mit dem geprüften Wert.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Vergleiche das
+Verhalten der globalen Katalognavigation mit dem fachlichen Rückweg und
+beschrifte beide eindeutig.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Ein aus der gefilterten Übersicht kopierter Detail-Link enthält
+show=free. Öffnen in einem neuen Tab und Zur Ergebnisliste zeigt nur
+freie Kurse. Ein Direktlink ohne Modus führt zu Alle.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum genügt history.back hier nicht?</p>
+<p><strong>Musterantwort</strong> · Ein geteilter Direktlink hat im
+neuen Tab eventuell keine passende vorherige Katalogseite.</p>
+<p>Nächste Stunde · Router-Loader und Query-Cache verbinden. Wie
+vermeiden wir einen separaten Request im Loader und anschließend
+denselben im Detail?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/routing/code-based-routing">Routen
+im Code</a> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/search-params">Search</a>
+· <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/external-data-loading">Externe
+Daten</a></p>
+<details><summary>Codevergleich · src/Z28/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -75,5 +75,5 @@
+         &lt;article key={c.id}&gt;
+           {c.title} · {c.free} frei{&quot; &quot;}
+-          &lt;Link to=&quot;/kurs/$id&quot; params={{ id: c.id }}&gt;
++          &lt;Link to=&quot;/kurs/$id&quot; params={{ id: c.id }} search={{ show }}&gt;
+             Öffnen
+           &lt;/Link&gt;
+@@ -150,9 +150,18 @@
+   getParentRoute: () =&gt; root,
+   path: &quot;kurs/$id&quot;,
++  validateSearch: (v) =&gt; filters.parse(v),
+   component: CoursePage,
+ });
+ function CoursePage() {
+   const { id } = coursePage.useParams();
+-  return &lt;Detail id={id} /&gt;;
++  const { show } = coursePage.useSearch();
++  return (
++    &lt;&gt;
++      &lt;Link to=&quot;/&quot; search={{ show }}&gt;
++        Zur Ergebnisliste
++      &lt;/Link&gt;
++      &lt;Detail id={id} /&gt;
++    &lt;/&gt;
++  );
+ }
+ const router = createRouter({</code></pre>
+</details><footer><a href="#s27">← Zurück</a><a href="#s29">Weiter →</a></footer></section><section id="s29"><h1 id="29--router-loader-und-query-cache-verbinden">29 · Router-Loader
+und Query-Cache verbinden</h1>
+<p><strong>Teamakademie · Modul 4 · TanStack Router und Abnahme · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S29/</code> ·
+<code>App.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst den einmaligen Datenabruf beim
+kalten Einstieg anhand des Netzwerkprotokolls belegen.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen. Die Übungsroute
+beginnt bei <code>/start/29</code>. Die entsprechende Zielroute beginnt
+bei <code>/ziel/29</code>.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 28 · Warum genügt history.back hier nicht?</p>
+<p><strong>Erwarteter Anschluss</strong> · Ein geteilter Direktlink hat
+im neuen Tab eventuell keine passende vorherige Katalogseite.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wie vermeiden wir einen separaten Request im Loader und
+anschließend denselben im Detail?</strong></p>
+<p>Die gemeinsame Optionsfunktion bestimmt Key, Abruf und Frische.
+ensureQueryData stellt Daten bereit, wenn der Eintrag fehlt. Vorhandene
+Daten können sofort zurückgegeben werden. useQuery beobachtet den
+Eintrag und kann veraltete Daten im Hintergrund aktualisieren. Der
+Router koordiniert den Einstieg in die Seite.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>await client.ensureQueryData(details(id))</code></pre>
+<p>Wann kann die Funktion ohne neuen Netzwerkzugriff antworten?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Wenn bereits Daten für
+diesen Key vorliegen. Ihre Frische ist eine eigene Frage.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Öffne einen Direktlink nach Reload. Zähle die Detail-GETs. Gehe
+innerhalb der Frischefrist zurück und öffne denselben Kurs. Wiederhole
+später. Vergleiche einen langsamen erfolgreichen Aufruf mit einer
+unbekannten ID.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Bei doppelten GETs
+zuerst beide Query Keys, die verwendete Clientinstanz und staleTime
+vergleichen. Eine direkte fetch-Funktion im Loader würde einen separaten
+Weg eröffnen.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Nutze client.ensureQueryData mit details(params.id) im Loader.</li>
+<li>Ergänze pendingMs, eine Ladeansicht und eine Fehlermeldung mit
+Rückweg.</li>
+<li>Behalte das bestehende useQuery in Detail.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Erhöhe pendingMs über
+die Laborlatenz und beschreibe den Unterschied für den Nutzer.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Ein kalter Einstieg erzeugt genau einen Detailabruf. Bei frischem
+Eintrag ist kein zweiter Abruf nötig. /kurs/xyz zeigt eine Fehlerseite
+mit erreichbarem Rückweg.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum darf useQuery in der Seite bleiben?</p>
+<p><strong>Musterantwort</strong> · Der Loader koordiniert die
+Navigation. Der Beobachter hält die Anzeige bei späteren Änderungen
+aktuell.</p>
+<p>Nächste Stunde · Der Verlauf bekommt eine eigene Route. Warum sieht
+die Gruppe nach dem Buchen keinen sofortigen Abruf der Bestellliste
+mehr?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/routing/code-based-routing">Routen
+im Code</a> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/search-params">Search</a>
+· <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/external-data-loading">Externe
+Daten</a></p>
+<details><summary>Codevergleich · src/Z29/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -147,7 +147,16 @@
+   ),
+ });
++import { client } from &quot;../client&quot;;
+ const coursePage = createRoute({
+   getParentRoute: () =&gt; root,
+   path: &quot;kurs/$id&quot;,
++  loader: ({ params }) =&gt; client.ensureQueryData(details(params.id)),
++  pendingMs: 100,
++  pendingComponent: () =&gt; &lt;p&gt;Kurs wird geladen …&lt;/p&gt;,
++  errorComponent: () =&gt; (
++    &lt;p role=&quot;alert&quot;&gt;
++      Kurs nicht verfügbar. &lt;Link to=&quot;/&quot;&gt;Zur Übersicht&lt;/Link&gt;
++    &lt;/p&gt;
++  ),
+   validateSearch: (v) =&gt; filters.parse(v),
+   component: CoursePage,</code></pre>
+</details><footer><a href="#s28">← Zurück</a><a href="#s30">Weiter →</a></footer></section><section id="s30"><h1 id="30--der-verlauf-bekommt-eine-eigene-route">30 · Der Verlauf
+bekommt eine eigene Route</h1>
+<p><strong>Teamakademie · Modul 4 · TanStack Router und Abnahme · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S30/</code> ·
+<code>App.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst erklären, wie das Verschieben
+einer Ansicht die aktiven Query-Beobachter verändert.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen. Die Übungsroute
+beginnt bei <code>/start/30</code>. Die entsprechende Zielroute beginnt
+bei <code>/ziel/30</code>.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 29 · Warum darf useQuery in der Seite bleiben?</p>
+<p><strong>Erwarteter Anschluss</strong> · Der Loader koordiniert die
+Navigation. Der Beobachter hält die Anzeige bei späteren Änderungen
+aktuell.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Warum sieht die Gruppe nach dem Buchen keinen sofortigen
+Abruf der Bestellliste mehr?</strong></p>
+<p>Nach dem Umzug ist die Liste beim Buchen inaktiv. Invalidieren
+markiert vorhandene Daten als veraltet. Beim Öffnen der Route beobachtet
+History den Eintrag wieder und fordert aktuelle Daten an. Falls zuvor
+kein Eintrag existierte, beginnt dort der erste Abruf.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const link = { id: order.courseId }</code></pre>
+<p>Welche ID würde stattdessen eine bestimmte Buchung adressieren?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · order.id bezeichnet das
+individuelle Ereignis.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Besuche zuerst den Verlauf und wechsle zurück zum Katalog. Buche eine
+Person bei React und beobachte den Netzwerk-Tab vor und nach dem Öffnen
+von Buchungen. Wiederhole nach Reload ohne Vorbesuch.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Eine fehlende sofortige
+Anfrage ist bei einer inaktiven Query erwartbar. Prüfe erst nach Öffnen
+der Route, ob Daten tatsächlich fehlen.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Entferne History aus Home.</li>
+<li>Ergänze die Route buchungen und den Menüpunkt Buchungen.</li>
+<li>Verlinke aus jedem Beleg anhand von courseId zurück zum passenden
+Kurs.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Buche zwei Teams für
+denselben Kurs und kontrolliere die eindeutigen Keys der Belege.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Ein leerer Verlauf bleibt erreichbar. Nach einer Buchung zeigt die
+eigene Route den Beleg mit 240 €. Der Link im Beleg öffnet React. Die
+frühere Historie unter der Liste ist entfernt.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Worin unterscheiden sich Beleg-ID und Kurs-ID?</p>
+<p><strong>Musterantwort</strong> · Die Beleg-ID benennt genau einen
+Auftrag. Mehrere Aufträge können zum selben Kurs gehören.</p>
+<p>Nächste Stunde · Bestätigung aus der Serverantwort. Womit lässt sich
+der Preis nach dem Zurücksetzen des Formulars noch zuverlässig
+anzeigen?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/routing/code-based-routing">Routen
+im Code</a> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/search-params">Search</a>
+· <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/external-data-loading">Externe
+Daten</a></p>
+<details><summary>Codevergleich · src/Z30/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -80,5 +80,4 @@
+         &lt;/article&gt;
+       ))}
+-      &lt;History /&gt;
+     &lt;/&gt;
+   );
+@@ -104,5 +103,8 @@
+       {r.data.map((x) =&gt; (
+         &lt;p key={x.id}&gt;
+-          {x.title} · {x.count} Plätze · {x.total} €
++          &lt;Link to=&quot;/kurs/$id&quot; params={{ id: x.courseId }}&gt;
++            {x.title}
++          &lt;/Link&gt;{&quot; &quot;}
++          · {x.count} Plätze · {x.total} €
+         &lt;/p&gt;
+       ))}
+@@ -123,4 +125,5 @@
+       &lt;nav&gt;
+         &lt;Link to=&quot;/&quot;&gt;Katalog&lt;/Link&gt;
++        &lt;Link to=&quot;/buchungen&quot;&gt;Buchungen&lt;/Link&gt;
+         &lt;Link to=&quot;/hilfe&quot;&gt;Hilfe&lt;/Link&gt;
+       &lt;/nav&gt;
+@@ -174,6 +177,11 @@
+   );
+ }
++const historyPage = createRoute({
++  getParentRoute: () =&gt; root,
++  path: &quot;buchungen&quot;,
++  component: History,
++});
+ const router = createRouter({
+-  routeTree: root.addChildren([home, help, coursePage]),
++  routeTree: root.addChildren([home, help, coursePage, historyPage]),
+   basepath: location.pathname.split(&quot;/&quot;).slice(0, 3).join(&quot;/&quot;),
+ });</code></pre>
+</details><footer><a href="#s29">← Zurück</a><a href="#s31">Weiter →</a></footer></section><section id="s31"><h1 id="31--bestätigung-aus-der-serverantwort">31 · Bestätigung aus der
+Serverantwort</h1>
+<p><strong>Teamakademie · Modul 4 · TanStack Router und Abnahme · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S31/</code> ·
+<code>App.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst eine Bestätigung aus der
+Serverantwort erzeugen und einen zweiten Auftrag beginnen.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen. Die Übungsroute
+beginnt bei <code>/start/31</code>. Die entsprechende Zielroute beginnt
+bei <code>/ziel/31</code>.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 30 · Worin unterscheiden sich Beleg-ID und Kurs-ID?</p>
+<p><strong>Erwarteter Anschluss</strong> · Die Beleg-ID benennt genau
+einen Auftrag. Mehrere Aufträge können zum selben Kurs gehören.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Womit lässt sich der Preis nach dem Zurücksetzen des
+Formulars noch zuverlässig anzeigen?</strong></p>
+<p>Der Entwurf ist nach Erfolg leer. mutation.data enthält den
+bestätigten Beleg. Diese Daten bleiben bis zum Zurücksetzen oder
+Ersetzen des Mutationsergebnisses verfügbar, solange der Beobachter
+besteht. Für einen späteren Besuch dient der Verlauf als erneut ladbare
+Quelle.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const receipt = mutation.data?.order</code></pre>
+<p>Wann darf die Oberfläche diesen Wert als aktuelle Bestätigung
+anzeigen?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Im Erfolgszweig der
+passenden Mutation, bevor der Zustand zurückgesetzt wird.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Buche zwei Personen. Zeige den leeren Zustand nach form.reset im
+Debugger und vergleiche ihn mit der Antwort. Unterscheide die Aktionen
+Weitere Buchung, Zum Verlauf und Reload.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Wenn nach einem Reload
+keine Bestätigung erscheint, wurde der lokale Mutationszustand neu
+aufgebaut. Der Beleg ist weiterhin über die History verfügbar.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Rendere nach erfolgreicher Mutation eine Bestätigung mit Titel,
+Personenzahl und Betrag aus mutation.data.order.</li>
+<li>Biete einen Link zum Verlauf und einen Button für mutation.reset
+an.</li>
+<li>Rufe den Hook vor dem bedingten Return auf.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Skizziere einen direkt
+teilbaren Beleglink und benenne den dafür noch fehlenden
+API-Endpunkt.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>Eine Buchung für zwei Personen bei React zeigt 480 €. Weitere Buchung
+öffnet eine frische Zeile mit einem Restplatz. Im Verlauf bleibt der
+erste Auftrag bestehen.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Warum berechnen wir den bestätigten Betrag nicht aus der
+Vorschau?</p>
+<p><strong>Musterantwort</strong> · Die Vorschau gehört zum Entwurf. Die
+tatsächlich akzeptierte Summe stammt aus der Antwort.</p>
+<p>Nächste Stunde · Abnahme unter realistischen Konflikten. Wie weisen
+wir nach, dass Filter, Kapazität, Beleg und Gesamtwert dieselbe Buchung
+beschreiben?</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/routing/code-based-routing">Routen
+im Code</a> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/search-params">Search</a>
+· <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/external-data-loading">Externe
+Daten</a></p>
+<details><summary>Codevergleich · src/Z31/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -7,4 +7,16 @@
+ export function Booking({ course }: { course: Course }) {
+   const { form, submit, mutation } = useBooking(course.id, course.free);
++  if (mutation.isSuccess)
++    return (
++      &lt;section&gt;
++        &lt;h2&gt;Buchung bestätigt&lt;/h2&gt;
++        &lt;p&gt;
++          {mutation.data.order.title} · {mutation.data.order.count} Plätze ·{&quot; &quot;}
++          {mutation.data.order.total} €
++        &lt;/p&gt;
++        &lt;Link to=&quot;/buchungen&quot;&gt;Zum Verlauf&lt;/Link&gt;{&quot; &quot;}
++        &lt;button onClick={() =&gt; mutation.reset()}&gt;Weitere Buchung&lt;/button&gt;
++      &lt;/section&gt;
++    );
+   return (
+     &lt;section&gt;</code></pre>
+</details><footer><a href="#s30">← Zurück</a><a href="#s32">Weiter →</a></footer></section><section id="s32"><h1 id="32--abnahme-unter-realistischen-konflikten">32 · Abnahme unter
+realistischen Konflikten</h1>
+<p><strong>Teamakademie · Modul 4 · TanStack Router und Abnahme · 60
+Minuten</strong></p>
+<p><strong>Arbeitsbereich</strong> <code>src/S32/</code> ·
+<code>App.tsx</code></p>
+<p><strong>Lernziel</strong> · Du kannst einen Konflikt vollständig
+nachstellen und Restplätze, Beleganzahl, Gesamtwert und Filter
+unabhängig prüfen.</p>
+<p>Testdaten für die Anmeldung sind <a
+href="mailto:team@example.org">team@example.org</a>, Ada mit <a
+href="mailto:ada@example.org">ada@example.org</a>, Bea mit <a
+href="mailto:bea@example.org">bea@example.org</a> und Cem mit <a
+href="mailto:cem@example.org">cem@example.org</a>. Für Vor Ort eignet
+sich B12. Beginnt mit frischem Laborbestand. Für Zwei-Tab-Tests nur
+einmal vor dem Öffnen des zweiten Tabs zurücksetzen. Die Übungsroute
+beginnt bei <code>/start/32</code>. Die entsprechende Zielroute beginnt
+bei <code>/ziel/32</code>.</p>
+<h2 id="0005--vorwissen-aktivieren">00–05 · Vorwissen aktivieren</h2>
+<p>Rückgriff auf 31 · Warum berechnen wir den bestätigten Betrag nicht
+aus der Vorschau?</p>
+<p><strong>Erwarteter Anschluss</strong> · Die Vorschau gehört zum
+Entwurf. Die tatsächlich akzeptierte Summe stammt aus der Antwort.</p>
+<h2 id="0515--fachlicher-zusammenhang">05–15 · Fachlicher
+Zusammenhang</h2>
+<p><strong>Wie weisen wir nach, dass Filter, Kapazität, Beleg und
+Gesamtwert dieselbe Buchung beschreiben?</strong></p>
+<p>Für eine Abnahme braucht es überprüfbare Regeln über mehrere
+Ansichten. Ein gescheiterter Auftrag darf weder freie Plätze verringern
+noch den Gesamtwert erhöhen. Bei null freien Plätzen muss die
+Detailseite den Zustand erklären. Die Gesamtsumme ergibt sich aus den
+bestätigten Aufträgen.</p>
+<h3 id="code-lesen">Code lesen</h3>
+<p>Der Ausschnitt zeigt den entscheidenden Mechanismus. Er steht im
+Kontext der genannten Dateien.</p>
+<pre class="tsx"><code>const sum = orders.reduce((acc, order) =&gt; acc + order.total, 0)</code></pre>
+<p>Welchen konkreten Fehler verhindert die Null am Ende?</p>
+<p><strong>Antwort zum Ausschnitt</strong> · Eine leere Liste liefert
+den Startwert 0 und löst keine Ausnahme wegen eines fehlenden ersten
+Elements aus.</p>
+<h2 id="1525--live-demo">15–25 · Live-Demo</h2>
+<p>Starte mit zurückgesetzten Labordaten. Öffne in A React über Freie
+Kurse und bereite drei Personen vor. Buche in B eine Person. Sende A,
+korrigiere den Konflikt auf zwei Personen und kehre über Zur
+Ergebnisliste zurück. Lass jede Zahl vor dem Klick vorhersagen.</p>
+<p><strong>Falls die Gruppe festhängt</strong> · Bei falscher Summe
+zuerst den Laborbestand und die Anzahl erfolgreicher POSTs
+kontrollieren. Fehlgeschlagene Versuche und Vorschauwerte gehören nicht
+in die Rechnung.</p>
+<h2 id="2545--umsetzung-im-tandem">25–45 · Umsetzung im Tandem</h2>
+<ol type="1">
+<li>Kennzeichne ausgebuchte Details und sperre das gesamte Formular bei
+null.</li>
+<li>Berechne in History die Summe aller bestätigten Beträge mit reduce
+und dem Startwert 0.</li>
+<li>Führe die Zwei-Tab-Abnahme und npm test durch.</li>
+</ol>
+<p>Wechselt nach zehn Minuten die Rollen. Eine Person programmiert, die
+andere prüft den Datenfluss und nennt einen Grenzfall.</p>
+<p><strong>Vertiefung bei Zeitreserve</strong> · Formuliere eine
+zusätzliche Regression für einen abgelehnten Kontakt und prüfe, dass der
+Gesamtwert unverändert bleibt.</p>
+<h2 id="4555--abnahme">45–55 · Abnahme</h2>
+<p>B erhält 240 €. A bekommt zuerst 409 und nach Korrektur 480 €. Der
+Verlauf hat zwei Belege über zusammen 720 €. Freie Kurse enthält nur
+TypeScript. Alle zeigt React mit null Plätzen. Das React-Formular ist
+gesperrt.</p>
+<p>Haltet den entscheidenden Beleg fest. Das kann ein Feldwert, eine
+Meldung, ein Request oder eine konkrete Zeile im Debugger sein.</p>
+<h2 id="5560--lernkontrolle">55–60 · Lernkontrolle</h2>
+<p>Welche Ebene entscheidet jeweils über Entwurf, Kapazität und
+Filter?</p>
+<p><strong>Musterantwort</strong> · React Hook Form verwaltet den
+Entwurf, der Server entscheidet über die Kapazität, Query hält deren
+beobachtete Kopie und der Router trägt den Filter.</p>
+<p>Abschluss · Zeigt bei der Übergabe je eine Stelle für Entwurf,
+Auftrag, Serverantwort und Filter. Nennt eine noch fehlende Absicherung
+für den Produktiveinsatz.</p>
+<p><strong>Vertiefende Dokumentation</strong> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/routing/code-based-routing">Routen
+im Code</a> · <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/search-params">Search</a>
+· <a
+href="https://tanstack.com/router/latest/docs/framework/react/guide/external-data-loading">Externe
+Daten</a></p>
+<details><summary>Codevergleich · src/Z32/</summary><h3 id="apptsx">App.tsx</h3>
+<pre class="diff"><code>--- Start/App.tsx
++++ Ziel/App.tsx
+@@ -25,4 +25,5 @@
+         {course.free} frei · {course.price} € pro Person
+       &lt;/p&gt;
++      {!course.free &amp;&amp; &lt;p role=&quot;status&quot;&gt;Ausgebucht&lt;/p&gt;}
+       &lt;FormProvider {...form}&gt;
+         &lt;form
+@@ -33,5 +34,5 @@
+           onSubmit={submit}
+         &gt;
+-          &lt;fieldset disabled={mutation.isPending}&gt;
++          &lt;fieldset disabled={mutation.isPending || !course.free}&gt;
+             &lt;Contact /&gt;
+             &lt;Delivery /&gt;
+@@ -43,9 +44,5 @@
+           &lt;/fieldset&gt;
+           &lt;p role=&quot;status&quot;&gt;
+-            {mutation.isPending
+-              ? &quot;Sende …&quot;
+-              : mutation.isSuccess
+-                ? &quot;Gebucht&quot;
+-                : mutation.error?.message}
++            {mutation.isPending ? &quot;Sende …&quot; : mutation.error?.message}
+           &lt;/p&gt;
+         &lt;/form&gt;
+@@ -110,6 +107,8 @@
+   if (!r.data)
+     return &lt;p&gt;{r.isError ? &quot;Verlauf nicht verfügbar&quot; : &quot;Verlauf lädt …&quot;}&lt;/p&gt;;
++  const total = r.data.reduce((sum, o) =&gt; sum + o.total, 0);
+   return (
+     &lt;section&gt;
++      &lt;p&gt;Gesamtwert: {total} €&lt;/p&gt;
+       &lt;h2&gt;Buchungen ({r.data.length})&lt;/h2&gt;
+       {r.data.map((x) =&gt; (</code></pre>
+</details><footer><a href="#s31">← Zurück</a></footer></section></main><a id="up" href="#menu">↑ Menü</a><script>function mark(){document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("active",a.hash===location.hash))}onhashchange=mark;mark()</script></html>
